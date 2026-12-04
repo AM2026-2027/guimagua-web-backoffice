@@ -55,20 +55,86 @@ export default function InventoryTable({ rows, committedLoaded, onAdjust, onEdit
                 <td className="whitespace-nowrap px-4 py-3 text-right">
                   <div className="flex justify-end gap-3">
                     {active && (
-                      <button type="button" onClick={() => onAdjust(item)} className={LINK_BUTTON} aria-label={`Ajustar stock de ${item.name}`}>
-                        Ajustar stock
+                      <button
+                        type="button"
+                        onClick={() => onAdjust(item)}
+                        className={LINK_BUTTON}
+                        aria-label={`Ajustar stock de ${item.name}`}
+                        title="Ajustar stock"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-4 w-4"
+                          aria-hidden="true"
+                        >
+                          <path d="M21 8a2 2 0 0 0-1-1.73L13 2.27a2 2 0 0 0-2 0L4 6.27A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                          <path d="M12 22V12" />
+                          <path d="M21 8l-9 4-9-4" />
+                        </svg>
                       </button>
                     )}
-                    <button type="button" onClick={() => onEdit(item)} className={LINK_BUTTON} aria-label={`Editar ${item.name}`}>
-                      Editar
+                    <button
+                      type="button"
+                      onClick={() => onEdit(item)}
+                      className={LINK_BUTTON}
+                      aria-label={`Editar ${item.name}`}
+                      title="Editar"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4"
+                        aria-hidden="true"
+                      >
+                        <path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z" />
+                      </svg>
                     </button>
                     <button
                       type="button"
                       onClick={() => onToggleActive(item)}
                       className={active ? LINK_DANGER_BUTTON : LINK_BUTTON}
                       aria-label={`${active ? 'Inativar' : 'Reativar'} ${item.name}`}
+                      title={active ? 'Inativar' : 'Reativar'}
                     >
-                      {active ? 'Inativar' : 'Reativar'}
+                      {active ? (
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-4 w-4"
+                          aria-hidden="true"
+                        >
+                          <path d="M21 8a2 2 0 0 0-1-1.73L13 2.27a2 2 0 0 0-2 0L4 6.27A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                          <path d="M9 9l6 6" />
+                          <path d="M15 9l-6 6" />
+                        </svg>
+                      ) : (
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-4 w-4"
+                          aria-hidden="true"
+                        >
+                          <path d="M21 8a2 2 0 0 0-1-1.73L13 2.27a2 2 0 0 0-2 0L4 6.27A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                          <path d="m9 12 2 2 4-4" />
+                        </svg>
+                      )}
                     </button>
                   </div>
                 </td>
