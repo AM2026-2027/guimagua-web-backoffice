@@ -103,8 +103,25 @@ export default function TeamTable({ users, currentUid, activity, onEdit, onToggl
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right">
                   <div className="flex justify-end gap-3">
-                    <button type="button" onClick={() => onEdit(user)} className={LINK_BUTTON} aria-label={`Editar ${user.name}`}>
-                      Editar
+                    <button
+                      type="button"
+                      onClick={() => onEdit(user)}
+                      className={LINK_BUTTON}
+                      aria-label={`Editar ${user.name}`}
+                      title="Editar"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4"
+                        aria-hidden="true"
+                      >
+                        <path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z" />
+                      </svg>
                     </button>
                     {active && (
                       <button
@@ -112,8 +129,21 @@ export default function TeamTable({ users, currentUid, activity, onEdit, onToggl
                         onClick={() => onResetPassword(user)}
                         className={LINK_BUTTON}
                         aria-label={`Repor palavra-passe de ${user.name}`}
+                        title="Repor palavra-passe"
                       >
-                        Repor palavra-passe
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-4 w-4"
+                          aria-hidden="true"
+                        >
+                          <path d="M14.5 6.5a5 5 0 1 0-1.6 7.2L20 21h2v-3h-3v-3h-3l-2.1-2.1a5 5 0 0 0 .6-6.4Z" />
+                          <circle cx="8" cy="8" r="1" />
+                        </svg>
                       </button>
                     )}
                     {!isSelf && (
@@ -122,8 +152,41 @@ export default function TeamTable({ users, currentUid, activity, onEdit, onToggl
                         onClick={() => onToggleActive(user)}
                         className={active ? LINK_DANGER_BUTTON : LINK_BUTTON}
                         aria-label={`${active ? 'Desativar' : 'Reativar'} ${user.name}`}
+                        title={active ? 'Desativar' : 'Reativar'}
                       >
-                        {active ? 'Desativar' : 'Reativar'}
+                        {active ? (
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          >
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <line x1="18" y1="8" x2="23" y2="13" />
+                            <line x1="23" y1="8" x2="18" y2="13" />
+                          </svg>
+                        ) : (
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          >
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M19 8v6" />
+                            <path d="M16 11h6" />
+                          </svg>
+                        )}
                       </button>
                     )}
                   </div>

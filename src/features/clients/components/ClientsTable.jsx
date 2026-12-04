@@ -81,19 +81,85 @@ export default function ClientsTable({ clients, poolsByClient, onEdit, onToggleA
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right">
                   <div className="flex justify-end gap-3">
-                    <Link to={{ search: `?client=${client.id}` }} className={LINK_BUTTON} aria-label={`Ver ficha de ${client.name}`}>
-                      Ver
+                    <Link
+                      to={{ search: `?client=${client.id}` }}
+                      className={LINK_BUTTON}
+                      aria-label={`Ver ficha de ${client.name}`}
+                      title="Ver ficha"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4 text-sky-600"
+                        aria-hidden="true"
+                      >
+                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
                     </Link>
-                    <button type="button" onClick={() => onEdit(client)} className={LINK_BUTTON} aria-label={`Editar ${client.name}`}>
-                      Editar
+                    <button
+                      type="button"
+                      onClick={() => onEdit(client)}
+                      className={LINK_BUTTON}
+                      aria-label={`Editar ${client.name}`}
+                      title="Editar"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4 text-slate-600"
+                        aria-hidden="true"
+                      >
+                        <path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z" />
+                      </svg>
                     </button>
                     <button
                       type="button"
                       onClick={() => onToggleActive(client)}
                       className={active ? LINK_DANGER_BUTTON : LINK_BUTTON}
                       aria-label={`${active ? 'Desativar' : 'Reativar'} ${client.name}`}
+                      title={active ? 'Desativar' : 'Reativar'}
                     >
-                      {active ? 'Desativar' : 'Reativar'}
+                      {active ? (
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-4 w-4 text-red-600"
+                          aria-hidden="true"
+                        >
+                          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                          <line x1="18" y1="8" x2="23" y2="13" />
+                          <line x1="23" y1="8" x2="18" y2="13" />
+                        </svg>
+                      ) : (
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-4 w-4 text-emerald-600"
+                          aria-hidden="true"
+                        >
+                          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                          <path d="m17 12 2 2 4-4" />
+                        </svg>
+                      )}
                     </button>
                   </div>
                 </td>
