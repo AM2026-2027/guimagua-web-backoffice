@@ -9,9 +9,9 @@ PDFs e DOCX foram convertidos para `.md` (os originais ficam ao lado). Código P
 | Componente | Descrição | Stack |
 |---|---|---|
 | Backoffice Web | Gestão e administração (clientes, piscinas, técnicos, serviços, inventário, agenda, tickets, relatórios). **É a única componente web** — o portal web do cliente foi abandonado. | React + Vite + Tailwind CSS |
-| App Cliente | App do cliente final: telemetria da piscina, alertas, pedidos de assistência/orçamento, agendamentos, histórico, compras. | Android nativo (Kotlin) |
+| App Cliente | App do cliente final: telemetria da piscina, alertas, pedidos de assistência/orçamento, agendamentos e histórico (sem compras, D-19). | Android nativo (Kotlin) |
 | App Guimágua (empresa) | App da equipa interna com login único e perfis **Técnico** (rota, check-in, leituras, consumíveis, evidências) e **Comercial** (vistorias e levantamentos para orçamento). | Android nativo (Kotlin) |
-| Backend | Firebase: Auth com Custom Claims (RBAC), Cloud Firestore (com persistência offline nas apps), `firestore.rules`, Cloud Messaging; ficheiros (fotos, PDFs) via Google Drive com Service Account. | Firebase / GCP |
+| Backend | Firebase: Auth com o role em `users/{uid}` (RBAC, D-18), Cloud Firestore (com persistência offline nas apps), `firestore.rules`; notificações locais (D-17); ficheiros (fotos, PDFs) no Firebase Storage (D-09). | Firebase / GCP |
 
 Organização da equipa: dois grupos (**A** e **B**), com branches `grupo-a` / `grupo-b`, branches de funcionalidade `feat/<a|b>-<modulo>` e PR para o branch do grupo; `main` protegida. Repositório web: `AM2026-2027/guimagua-web-backoffice` (GitHub).
 
@@ -96,7 +96,7 @@ Notas sobre a origem destes documentos:
 | #85 | Modal de Pedido de Avaria/Orçamento | [05-app-cliente/pedido-avaria-orcamento](05-app-cliente/pedido-avaria-orcamento/README.md) |
 | #86 | Modal de Agendamento de Manutenção | [05-app-cliente/agendamento-manutencao](05-app-cliente/agendamento-manutencao/README.md) |
 | #87 | Ecrã de Histórico de Intervenções | [05-app-cliente/historico-e-faturacao/outras-versoes/card-87-ecra-de-historico-de-intervencoes](05-app-cliente/historico-e-faturacao/outras-versoes/card-87-ecra-de-historico-de-intervencoes/README.md) |
-| #88 | Modal de Checkout/Compra Rápida | [05-app-cliente/checkout-compra-rapida](05-app-cliente/checkout-compra-rapida/README.md) |
+| #88 | Modal de Checkout/Compra Rápida (fora de âmbito, D-19) | [05-app-cliente/checkout-compra-rapida](05-app-cliente/checkout-compra-rapida/README.md) |
 | #89 | Ecrã de Perfil de Cliente | [05-app-cliente/perfil-cliente](05-app-cliente/perfil-cliente/README.md) |
 | #93 | Cliente: Registo de Novo Cliente | [05-app-cliente/registo-novo-cliente](05-app-cliente/registo-novo-cliente/README.md) |
 | #94 | Cliente: Dashboard "A Minha Piscina" | [05-app-cliente/dashboard-a-minha-piscina](05-app-cliente/dashboard-a-minha-piscina/README.md) |
