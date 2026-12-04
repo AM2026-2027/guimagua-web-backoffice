@@ -15,6 +15,7 @@ Legenda da coluna Origem:
 - **proposto**: campo pedido pelos ecrãs/specs do backoffice, ainda a validar com a equipa Android. Ao usá-lo, assinalar no plano e no PR.
 
 - **alterado**: campo do modelo Android renomeado por uma decisão; comunicar à equipa Android.
+- **novo**: campo acrescentado por uma decisão ou por um módulo de uma das equipas; comunicar à outra equipa.
 
 Convenções:
 - nomes em inglês `snake_case`;
@@ -110,7 +111,7 @@ Convenções:
 | `checkin_timestamp` | timestamp? | base | Preenchido pela app |
 | `status` | enum | base | `scheduled` (agendado), `in_progress` (em curso), `completed` (concluído), `cancelled` (cancelado) |
 | `checklist_results` | map<string, boolean> | base | Preenchido pela app |
-| `notes` | string | base | |
+| `notes` | string | base | Notas do agendamento, escritas pelo backoffice (até 500 caracteres) |
 | `anomaly_reported` | boolean | base | |
 | `photo_paths` | string[] | alterado (era `photo_drive_ids`, D-09) | Caminhos no Storage: `appointments/{id}/photos/…` ou `…/survey/…` |
 | `report_pdf_path` | string? | alterado (era `report_pdf_drive_link`, D-09) | `appointments/{id}/report.pdf`, gerado pelo backoffice (RF-WEB08) |
@@ -119,6 +120,7 @@ Convenções:
 | `client_id` | string | proposto | Desnormalizado para filtros sem leituras extra |
 | `ticket_id` | string? | proposto | Quando o agendamento nasce de um pedido |
 | `client_name`, `tech_name` | string | proposto | Desnormalização opcional para poupar leituras (quotas gratuitas) |
+| `tech_notes` | string? | novo (App, checkin-execucao) | Notas do técnico para o relatório (até 500 caracteres), escritas pela App durante a intervenção. Não substitui `notes`, que é do backoffice |
 | `created_at`, `updated_at` | timestamp | proposto | |
 
 Ciclo de vida: `docs/02-arquitetura-e-dados/diagrama-estados-servico/`. Regras do agendamento (RF-WEB04): bloquear sobreposição de horário para o mesmo colaborador e alertar para rutura de stock projetado.
