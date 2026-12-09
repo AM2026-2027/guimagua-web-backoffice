@@ -81,7 +81,7 @@ Convenções:
 | `checklist_template` | string[] | base | Ordem = ordem da checklist |
 | `is_active` | boolean | base | |
 | `description` | string? | proposto | |
-| `base_price` | number | proposto | Euros, **com IVA incluído** (D-20); formatar com `Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' })`. Nos serviços de reparação, é a mão de obra do orçamento técnico |
+| `base_price` | number | proposto | Euros, **com IVA incluído** (D-20); formatar com `Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' })`. No orçamento técnico, é o preço das linhas `service` |
 | `base_consumables` | `{ consumable_id, quantity }[]` | proposto | "Produtos obrigatórios" do editor de serviço; relação Service–Consumable do diagrama |
 | `created_at`, `updated_at` | timestamp | proposto | |
 
@@ -169,7 +169,7 @@ Registo das entradas e saídas de stock físico, escrito na mesma escrita atómi
 | `anomalies` | `{ equipment?, description, priority, reported_by, reported_by_role, appointment_id?, photo_paths, reported_at }[]` | novo (D-20) | Avarias agrupadas no ticket (técnico e cliente). `equipment`: `filtration_pump`, `filter`, `salt_chlorinator`, `heating`, `lighting`, `electrical_panel`, `cleaning_robot`, `structure`, `other` (opcional nos pedidos do cliente); `priority`: `low`, `normal`, `high`; `reported_by_role`: `technician` ou `client`; `reported_at`: timestamp do dispositivo |
 | `quote_status` | enum? | novo (D-20) | Progresso do orçamento técnico de um `breakdown`: `awaiting_diagnosis`, `not_confirmed`, `awaiting_supplier_prices`, `ready`, `sent_to_client`, `accepted`, `rejected`, `paid`, `repair_scheduled`. Gravado `awaiting_diagnosis` ao criar um `breakdown` (é assim que se encontra o ticket aberto da piscina, D-20); sem valor nos tickets antigos = `awaiting_diagnosis` |
 | `diagnosis` | map? | novo (D-20) | Escrito pelo técnico na visita de diagnóstico: `{ confirmed: boolean, notes: string, appointment_id, diagnosed_by (uid), diagnosed_at }` |
-| `quote_items` | `{ kind, consumable_id?, service_id?, description, quantity, unit_price? }[]` | novo (D-20) | Linhas do orçamento técnico. `kind`: `part` (peça do inventário), `labour` (serviço de reparação), `unpriced` (artigo sem preço tabelado, completado pelo backoffice). `unit_price` em euros, **com IVA incluído** |
+| `quote_items` | `{ kind, consumable_id?, service_id?, description, quantity, unit_price? }[]` | novo (D-20) | Linhas do orçamento técnico. `kind`: `part` (peça do inventário), `service` (serviço tabelado do catálogo), `labour` (mão de obra escrita pelo técnico: descrição do trabalho, `quantity: 1` e o valor total), `unpriced` (artigo sem preço, completado pelo backoffice). Ver a D-20. `unit_price` em euros, **com IVA incluído** |
 | `delivery_estimate` | timestamp? | proposto (D-20) | Previsão de entrega das peças, preenchida pelo backoffice depois de falar com o fornecedor |
 | `paid_at` | timestamp? | proposto (D-20) | Pagamento antecipado registado no backoffice (recebido fora das apps, D-19) |
 
