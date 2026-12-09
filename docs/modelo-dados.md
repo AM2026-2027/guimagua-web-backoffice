@@ -81,7 +81,7 @@ Convenções:
 | `checklist_template` | string[] | base | Ordem = ordem da checklist |
 | `is_active` | boolean | base | |
 | `description` | string? | proposto | |
-| `base_price` | number | proposto | Euros; formatar com `Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' })` |
+| `base_price` | number | proposto | Euros, **com IVA incluído** (D-20); formatar com `Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' })`. Nos serviços de reparação, é a mão de obra do orçamento técnico |
 | `base_consumables` | `{ consumable_id, quantity }[]` | proposto | "Produtos obrigatórios" do editor de serviço; relação Service–Consumable do diagrama |
 | `created_at`, `updated_at` | timestamp | proposto | |
 
@@ -95,7 +95,7 @@ Convenções:
 | `projected_stock` | number | base | Stock projetado = físico − comprometido. Atualizado pelo serviço da agenda (D-10) |
 | `is_active` | boolean | base | Inativação segura (nunca apagar) |
 | `description` | string? | proposto | |
-| `unit_price` | number | proposto | Euros |
+| `unit_price` | number | proposto | Euros, **com IVA incluído** (D-20). Preço das peças no orçamento técnico |
 | `min_stock` | number | proposto | Limiar de rutura |
 | `sku`, `category`, `supplier` | string? | proposto | |
 | `created_at`, `updated_at` | timestamp | proposto | |
@@ -146,21 +146,28 @@ Registo das entradas e saídas de stock físico, escrito na mesma escrita atómi
 | `created_by` | string | novo (inventory) | `uid` de quem fez o movimento (admin ou técnico) |
 | `created_at` | timestamp | novo (inventory) | |
 
-## `tickets`: pedidos de assistência e orçamento (criados na App Cliente)
+## `tickets`: pedidos de assistência e orçamento (criados na App Cliente, pelo técnico na App Guimágua e manualmente no backoffice)
 
 | Campo | Tipo | Origem | Notas |
 |---|---|---|---|
 | `client_id` | string | base | |
 | `pool_id` | string | base | |
-| `category` | string | base | Minúsculas `snake_case`. Valores a fechar com a App Cliente no plano do módulo `tickets` (ex.: `breakdown`, `quote`, `maintenance`) |
+| `category` | string | base | Minúsculas `snake_case`: `breakdown` (avaria/anomalia: fluxo técnico da D-20), `quote` (orçamento comercial), `maintenance` |
 | `description` | string | base | |
-| `status` | enum | base | `pending` (pendente), `in_analysis` (em análise), `responded` (respondido) |
+| `status` | enum | base | `pending` (pendente), `in_analysis` (em análise), `responded` (respondido). Um `breakdown` com a avaria não confirmada no diagnóstico fica logo `responded` (D-20) |
 | `priority` | string | base | Minúsculas `snake_case` (ex.: `low`, `normal`, `high`) |
 | `photo_paths` | string[] | alterado (era `photo_drive_ids`, D-09) | Fotos do cliente: `tickets/{id}/…` |
 | `created_at` | timestamp | base | |
 | `response_message` | string? | proposto | Resposta do gestor |
 | `responded_at`, `updated_at` | timestamp? | proposto | |
-| `appointment_id` | string? | proposto | Visita marcada a partir do pedido |
+| `appointment_id` | string? | proposto | Visita mais recente marcada a partir do pedido (diagnóstico ou reparação); cada visita aponta para o pedido com `appointments.ticket_id` |
+| `source_appointment_id` | string? | novo (D-20) | Visita onde o técnico encontrou a anomalia (tickets criados na App Guimágua) |
+| `reported_by` | string? | novo (D-20) | `uid` do técnico que reportou a anomalia |
+| `quote_status` | enum? | novo (D-20) | Progresso do orçamento técnico de um `breakdown`: `awaiting_diagnosis`, `not_confirmed`, `awaiting_supplier_prices`, `ready`, `sent_to_client`, `accepted`, `rejected`, `paid`, `repair_scheduled`. Sem valor = `awaiting_diagnosis` |
+| `diagnosis` | map? | novo (D-20) | Escrito pelo técnico na visita de diagnóstico: `{ confirmed: boolean, notes: string, appointment_id, diagnosed_by (uid), diagnosed_at }` |
+| `quote_items` | `{ kind, consumable_id?, service_id?, description, quantity, unit_price? }[]` | novo (D-20) | Linhas do orçamento técnico. `kind`: `part` (peça do inventário), `labour` (serviço de reparação), `unpriced` (artigo sem preço tabelado, completado pelo backoffice). `unit_price` em euros, **com IVA incluído** |
+| `delivery_estimate` | timestamp? | proposto (D-20) | Previsão de entrega das peças, preenchida pelo backoffice depois de falar com o fornecedor |
+| `paid_at` | timestamp? | proposto (D-20) | Pagamento antecipado registado no backoffice (recebido fora das apps, D-19) |
 
 ## `pool_readings`: leituras físico-químicas
 

@@ -26,6 +26,29 @@ Este ficheiro é partilhado: só se altera com autorização, via PR `chore/*` p
 | D-17 | 04/12/2026 | **Notificações:** a App Guimágua (técnicos e comerciais) usa só **notificações locais**, criadas pela própria app, por exemplo quando a sincronização traz um agendamento novo ou alterado. As notificações para avisar com antecedência das visitas agendadas existem só na **App Cliente**. Enviar push exige um servidor com credenciais, e não há Cloud Functions (D-14). Por isso, a proposta é que a App Cliente agende lembretes locais a partir das visitas que lê, com o mesmo efeito para o cliente. Esta proposta é confirmada no plano do primeiro módulo da App Cliente que tratar de notificações. Altera o RF-GLB01. |
 | D-18 | 04/12/2026 | **RBAC nas apps:** como no backoffice (D-08, ponto 5), o perfil de cada conta vem do campo `users/{uid}.role` e não de Custom Claims, que exigem o Admin SDK. A App Guimágua aceita só `technician` e `commercial` com `is_active: true` e encaminha cada perfil para as suas abas. Altera o RNF-GLB01. |
 | D-19 | 04/12/2026 | **Sem compra nem venda de artigos nas apps:** nenhuma das apps permite comprar ou vender artigos. O card #88 (Checkout/Compra Rápida, `docs/05-app-cliente/checkout-compra-rapida/`) fica fora de âmbito. |
+| D-20 | 09/12/2026 | **Anomalias e orçamentos técnicos** (RF-TEC04): uma avaria reportada abre um ticket `breakdown`, que é sempre tratado pelo **técnico**, nunca pelo comercial ou orçamentista. Há sempre uma visita técnica de diagnóstico; no local, o técnico confirma a avaria e monta o orçamento com os preços tabelados. O que não tiver preço segue para o backoffice, que pede valores ao fornecedor e apresenta o orçamento e a previsão de entrega ao cliente. Se o cliente aceitar, a reparação é marcada depois do pagamento antecipado (registado no backoffice, D-19). Todos os preços são **com IVA incluído**. Fluxo completo mais abaixo. |
+
+### D-20: anomalias e orçamentos técnicos
+
+Fluxo de uma avaria, do reporte à reparação. O progresso fica no campo `tickets.quote_status`; os estados base do ticket (`pending`, `in_analysis`, `responded`) não mudam. Campos em `docs/modelo-dados.md`.
+
+| Passo | Quem | O que acontece | `quote_status` |
+|---|---|---|---|
+| 1. Reporte | Técnico (App Guimágua, durante uma visita) ou cliente (App Cliente) | Ticket com `category: 'breakdown'` e `status: 'pending'`. O da App Guimágua leva `source_appointment_id`, `reported_by` e marca `appointments.anomaly_reported: true` | `awaiting_diagnosis` (sem valor = o mesmo) |
+| 2. Visita de diagnóstico | Backoffice | Marca sempre uma visita técnica ligada ao ticket (`appointments.ticket_id`; `tickets.appointment_id` guarda a visita mais recente marcada a partir do pedido) | `awaiting_diagnosis` |
+| 3a. Avaria não confirmada | Técnico (App Guimágua) | Regista as notas do diagnóstico e o ticket fica **logo encerrado**: `status: 'responded'`, `response_message` com as notas, `responded_at`. Não volta ao backoffice | `not_confirmed` |
+| 3b. Avaria confirmada, tudo com preço | Técnico (App Guimágua) | Orçamento técnico completo no local (`quote_items` com preços tabelados). O técnico mostra o valor ao cliente, mas não regista a aceitação nem recebe pagamentos | `ready` |
+| 3c. Avaria confirmada, algum artigo sem preço | Técnico (App Guimágua) | Confirma a avaria e regista os artigos sem preço (`kind: 'unpriced'`). O pedido segue para o backoffice | `awaiting_supplier_prices` |
+| 4. Preços do fornecedor | Backoffice | Pede valores ao fornecedor, completa os preços e a previsão de entrega | `ready` |
+| 5. Apresentação | Backoffice | Envia o orçamento formal e a previsão de entrega ao cliente (canal único para o cliente) | `sent_to_client` |
+| 6. Decisão do cliente | Backoffice (ou App Cliente, quando existir) | Aceite ou recusado | `accepted` / `rejected` |
+| 7. Pagamento antecipado | Backoffice | Regista o pagamento, recebido fora das apps (D-19) | `paid` |
+| 8. Reparação | Backoffice | Marca a visita de reparação ou substituição, ligada ao mesmo ticket | `repair_scheduled` |
+
+Regras:
+- **Só o técnico** (`role: technician`) cria tickets `breakdown` na App Guimágua, lê os seus e escreve o diagnóstico e o orçamento técnico. O comercial e o cliente não veem preços nem orçamentos técnicos (regras do Firestore, D-13).
+- **Preços com IVA incluído:** `consumables.unit_price` (peças) e `services.base_price` (mão de obra dos serviços de reparação). Nunca se mostram nem guardam valores sem IVA.
+- Os pedidos `quote` continuam a ser pedidos de orçamento comercial (fora deste fluxo).
 
 ### D-08: fluxo de criação de contas no módulo `team` (com as alterações da D-16)
 
