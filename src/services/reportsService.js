@@ -10,6 +10,7 @@ import {
   Timestamp,
   where,
 } from 'firebase/firestore'
+import { getDownloadURL, getStorage, ref } from 'firebase/storage'
 import { db } from '../config/firebase'
 
 const APPOINTMENTS = 'appointments'
@@ -19,6 +20,9 @@ const POOL_READINGS = 'pool_readings'
 const SERVICES = 'services'
 const USERS = 'users'
 const IN_QUERY_MAX = 30
+
+// Mesma app Firebase do Firestore; o Storage vem no pacote `firebase` já instalado (sem dependência nova).
+const storage = getStorage(db.app)
 
 function normalize(snapshot) {
   return { id: snapshot.id, ...snapshot.data() }
@@ -170,4 +174,9 @@ export async function countPoolReadings(period) {
     query(collection(db, POOL_READINGS), ...periodConstraints(period, 'timestamp')),
   )
   return snapshot.data().count
+}
+
+/** Endereço temporário para mostrar ou descarregar uma fotografia de um agendamento no Storage (D-09). */
+export function getAppointmentPhotoUrl(path) {
+  return getDownloadURL(ref(storage, path))
 }
