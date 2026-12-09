@@ -27,6 +27,7 @@ Este ficheiro é partilhado: só se altera com autorização, via PR `chore/*` p
 | D-18 | 04/12/2026 | **RBAC nas apps:** como no backoffice (D-08, ponto 5), o perfil de cada conta vem do campo `users/{uid}.role` e não de Custom Claims, que exigem o Admin SDK. A App Guimágua aceita só `technician` e `commercial` com `is_active: true` e encaminha cada perfil para as suas abas. Altera o RNF-GLB01. |
 | D-19 | 04/12/2026 | **Sem compra nem venda de artigos nas apps:** nenhuma das apps permite comprar ou vender artigos. O card #88 (Checkout/Compra Rápida, `docs/05-app-cliente/checkout-compra-rapida/`) fica fora de âmbito. |
 | D-20 | 09/12/2026 | **Anomalias e orçamentos técnicos** (RF-TEC04): uma avaria reportada abre um ticket `breakdown`, que é sempre tratado pelo **técnico**, nunca pelo comercial ou orçamentista. Há sempre uma visita técnica de diagnóstico; no local, o técnico confirma a avaria e monta o orçamento com os preços tabelados. O que não tiver preço segue para o backoffice, que pede valores ao fornecedor e apresenta o orçamento e a previsão de entrega ao cliente. Se o cliente aceitar, a reparação é marcada depois do pagamento antecipado (registado no backoffice, D-19). Todos os preços são **com IVA incluído**. Fluxo completo mais abaixo. |
+| D-21 | 09/12/2026 | **Simulação da piscina na vistoria comercial** (RF-COM01–03): o comercial tira **uma foto do local** e, ainda na visita, a App Guimágua gera com IA uma imagem da piscina pretendida nesse espaço real, para mostrar ao cliente. A geração usa o **Firebase AI Logic** (Gemini Developer API, modelo `gemini-3.1-flash-image`), chamado pela app através do Firebase, sem chaves de API no código e sem Cloud Functions. **É a única exceção à regra das quotas gratuitas (D-14):** cada imagem gerada é cobrada ao projeto (plano Blaze). Limites: até **5 simulações por vistoria** (só contam as geradas) e orçamento de **50 €** definido pelo product owner na consola. Detalhes mais abaixo. |
 
 ### D-20: anomalias e orçamentos técnicos
 
@@ -61,6 +62,25 @@ Agrupamento (aditamento de 09/12/2026):
 Fotografias das avarias:
 - Ficam no Storage em `tickets/{ticketId}/anomaly_<epoch>.jpg`, comprimidas até 1,5 MB (até 3 por avaria). O ticket guarda os caminhos em `photo_paths` e cada avaria em `anomalies[].photo_paths`.
 - O técnico vê-as na App Guimágua; o backoffice mostra miniaturas no detalhe do ticket e abre cada fotografia num separador novo (onde também se pode descarregar).
+
+### D-21: simulação da piscina na vistoria comercial
+
+Fluxo na App Guimágua (comercial):
+1. Inicia a vistoria (`status: 'in_progress'`, `checkin_timestamp`), escolhe o tipo de projeto e preenche a checklist estrutural do serviço.
+2. Tira a **foto do local**: uma só, substituível, em `appointments/{id}/survey/site.jpg`, comprimida até 1,5 MB (RNF-COM01). O caminho vai para `photo_paths`.
+3. Regista a piscina pretendida (forma, medidas aproximadas e o que o cliente pretende) em `appointments.survey`.
+4. Toca em "Gerar simulação": a app envia a foto e um pedido montado com esses dados ao modelo de imagem. Precisa de rede.
+5. Compara "Antes/Simulação", mostra em ecrã inteiro e guarda a que o cliente preferir em `appointments/{id}/survey/simulation.jpg` (também em `photo_paths`). Guardar uma simulação substitui a anterior.
+6. Conclui a vistoria (`status: 'completed'`, `checkout_timestamp` e os dados de `survey`, numa só escrita). Para concluir é preciso o tipo de projeto e a foto do local; a simulação é opcional.
+
+Regras:
+- **Custos:** cerca de 0,07 $ por imagem de 1K (estimativa de dezembro de 2026, confirmar em ai.google.dev/pricing). O limite de 5 por vistoria conta em `survey.simulations_generated`; os pedidos falhados não contam. A subscrição pessoal do Gemini não cobre a API.
+- **Dados do cliente:** com a API paga, a Google não usa as fotografias para treinar modelos.
+- **Configuração na consola (product owner):** Firebase AI Logic ativo com a Gemini Developer API, orçamento e alertas na faturação da Google Cloud, e limite de pedidos por utilizador nas definições do AI Logic.
+- **Risco aceite, por agora:** sem **App Check**, quem extraia a configuração Firebase do APK poderia gastar o orçamento. O orçamento e o limite por utilizador mitigam o risco; o App Check entra num passo seguinte (dependência nova e alteração ao `GuimaguaApp`).
+- **Regras (D-13):** o comercial atualiza os seus agendamentos (estado, timestamps, `checklist_results`, `survey`, `photo_paths`, `updated_at`) e escreve no Storage só `appointments/{id}/survey/site.jpg` e `simulation.jpg` (JPEG até 1,5 MB) das visitas que lhe estão atribuídas.
+- O backoffice mostra a vistoria (tipo de projeto, piscina pretendida, foto do local e simulação) num módulo do Grupo A.
+- Mudar de modelo é mudar só o nome na app (`FirebaseSimulationGenerator`).
 
 ### D-08: fluxo de criação de contas no módulo `team` (com as alterações da D-16)
 

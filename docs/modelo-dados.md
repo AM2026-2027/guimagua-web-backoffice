@@ -113,7 +113,7 @@ Convenções:
 | `checklist_results` | map<string, boolean> | base | Preenchido pela app |
 | `notes` | string | base | Notas do agendamento, escritas pelo backoffice (até 500 caracteres) |
 | `anomaly_reported` | boolean | base | |
-| `photo_paths` | string[] | alterado (era `photo_drive_ids`, D-09) | Caminhos no Storage: `appointments/{id}/photos/…` ou `…/survey/…`. Na intervenção, a App usa `photos/before.jpg`, `photos/after.jpg` e `photos/extra_<epoch>.jpg` |
+| `photo_paths` | string[] | alterado (era `photo_drive_ids`, D-09) | Caminhos no Storage: `appointments/{id}/photos/…` ou `…/survey/…`. Na intervenção, a App usa `photos/before.jpg`, `photos/after.jpg` e `photos/extra_<epoch>.jpg`; na vistoria comercial, `survey/site.jpg` (foto do local) e `survey/simulation.jpg` (simulação escolhida, D-21) |
 | `report_pdf_path` | string? | alterado (era `report_pdf_drive_link`, D-09) | `appointments/{id}/report.pdf`, gerado pelo backoffice (RF-WEB08) |
 | `consumables_used` | `{ consumable_id, quantity_used }[]` | proposto | `ConsumableUsage` embebido no diagrama, sem nome de campo definido |
 | `end_date` | timestamp? | proposto | Fim previsto; alternativa: `date + services.default_duration_min` |
@@ -123,11 +123,14 @@ Convenções:
 | `tech_notes` | string? | novo (App, checkin-execucao) | Notas do técnico para o relatório (até 500 caracteres), escritas pela App durante a intervenção. Não substitui `notes`, que é do backoffice |
 | `signature_path` | string? | novo (App, finalizacao-evidencias) | Assinatura do cliente no Storage (`appointments/{id}/photos/signature.png`, PNG). Só existe quando o cliente estava presente na conclusão |
 | `checkout_timestamp` | timestamp? | novo (App, finalizacao-evidencias) | Hora em que o técnico concluiu a intervenção, a par do `checkin_timestamp` |
+| `survey` | `{ project_type?, pool_shape?, length_m?, width_m?, client_wishes, simulations_generated }`? | novo (App, vistoria-comercial, D-21) | Só nas vistorias comerciais. `project_type`: `new_build` (obra nova), `renovation` (remodelação), `new_client` (cliente angariado); `pool_shape`: `rectangular`, `freeform`, `roman_steps` (com escada romana); medidas em metros (1 a 50, opcionais); `client_wishes` até 2000 caracteres; `simulations_generated`: simulações geradas por IA (máximo 5) |
 | `created_at`, `updated_at` | timestamp | proposto | |
 
 Ciclo de vida: `docs/02-arquitetura-e-dados/diagrama-estados-servico/`. Regras do agendamento (RF-WEB04): bloquear sobreposição de horário para o mesmo colaborador e alertar para rutura de stock projetado.
 
 Conclusão da intervenção (App, finalizacao-evidencias): numa única escrita atómica (batch, RNF-TEC02), a App passa o `status` a `completed` com `checkout_timestamp`, cria a `pool_reading`, abate o stock (D-10: `consumables.stock_quantity` desce o gasto e `projected_stock` soma previsto − gasto, ambos com `increment`) e regista um `stock_movements` por produto gasto.
+
+Conclusão da vistoria comercial (App, vistoria-comercial, D-21): numa só escrita, a App passa o `status` a `completed` com `checkout_timestamp` e grava os dados finais de `survey`. Exige o tipo de projeto e a foto do local (`photo_paths` com `survey/site.jpg`); a simulação é opcional.
 
 ## `stock_movements`: movimentos de stock (coleção nova, inventário)
 
