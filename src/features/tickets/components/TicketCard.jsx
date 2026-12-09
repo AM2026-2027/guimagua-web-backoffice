@@ -56,7 +56,7 @@ export default function TicketCard({ ticket, selected, onSelect }) {
         )}
       </div>
 
-      <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{ticket.description}</p>
+      <p className="mt-3 line-clamp-4 whitespace-pre-line rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{ticket.description}</p>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-slate-500">
