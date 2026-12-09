@@ -1,7 +1,7 @@
 # Modelo de dados oficial — Cloud Firestore
 
 **Fonte de verdade** para coleções e campos, partilhada pelo Backoffice Web e pelas apps Android.
-Coleções: `users`, `clients`, `pools`, `services`, `consumables`, `appointments`, `tickets`, `pool_readings` e `settings` (nova, D-11).
+Coleções: `users`, `clients`, `pools`, `services`, `consumables`, `stock_movements` (nova, inventário), `appointments`, `tickets`, `pool_readings` e `settings` (nova, D-11).
 Base: diagrama de classes de domínio da app (`docs/02-arquitetura-e-dados/diagramas-classes-mobile/05-global/diagrama-01.puml`, card #112). Decisão D-02 em `docs/decisoes.md`.
 
 Prevalece sobre:
@@ -113,7 +113,7 @@ Convenções:
 | `checklist_results` | map<string, boolean> | base | Preenchido pela app |
 | `notes` | string | base | Notas do agendamento, escritas pelo backoffice (até 500 caracteres) |
 | `anomaly_reported` | boolean | base | |
-| `photo_paths` | string[] | alterado (era `photo_drive_ids`, D-09) | Caminhos no Storage: `appointments/{id}/photos/…` ou `…/survey/…` |
+| `photo_paths` | string[] | alterado (era `photo_drive_ids`, D-09) | Caminhos no Storage: `appointments/{id}/photos/…` ou `…/survey/…`. Na intervenção, a App usa `photos/before.jpg`, `photos/after.jpg` e `photos/extra_<epoch>.jpg` |
 | `report_pdf_path` | string? | alterado (era `report_pdf_drive_link`, D-09) | `appointments/{id}/report.pdf`, gerado pelo backoffice (RF-WEB08) |
 | `consumables_used` | `{ consumable_id, quantity_used }[]` | proposto | `ConsumableUsage` embebido no diagrama, sem nome de campo definido |
 | `end_date` | timestamp? | proposto | Fim previsto; alternativa: `date + services.default_duration_min` |
@@ -121,9 +121,30 @@ Convenções:
 | `ticket_id` | string? | proposto | Quando o agendamento nasce de um pedido |
 | `client_name`, `tech_name` | string | proposto | Desnormalização opcional para poupar leituras (quotas gratuitas) |
 | `tech_notes` | string? | novo (App, checkin-execucao) | Notas do técnico para o relatório (até 500 caracteres), escritas pela App durante a intervenção. Não substitui `notes`, que é do backoffice |
+| `signature_path` | string? | novo (App, finalizacao-evidencias) | Assinatura do cliente no Storage (`appointments/{id}/photos/signature.png`, PNG). Só existe quando o cliente estava presente na conclusão |
+| `checkout_timestamp` | timestamp? | novo (App, finalizacao-evidencias) | Hora em que o técnico concluiu a intervenção, a par do `checkin_timestamp` |
 | `created_at`, `updated_at` | timestamp | proposto | |
 
 Ciclo de vida: `docs/02-arquitetura-e-dados/diagrama-estados-servico/`. Regras do agendamento (RF-WEB04): bloquear sobreposição de horário para o mesmo colaborador e alertar para rutura de stock projetado.
+
+Conclusão da intervenção (App, finalizacao-evidencias): numa única escrita atómica (batch, RNF-TEC02), a App passa o `status` a `completed` com `checkout_timestamp`, cria a `pool_reading`, abate o stock (D-10: `consumables.stock_quantity` desce o gasto e `projected_stock` soma previsto − gasto, ambos com `increment`) e regista um `stock_movements` por produto gasto.
+
+## `stock_movements`: movimentos de stock (coleção nova, inventário)
+
+Registo das entradas e saídas de stock físico, escrito na mesma escrita atómica que altera o stock. O módulo `reports` tem um painel "Movimentos de stock" para o consultar.
+
+| Campo | Tipo | Origem | Notas |
+|---|---|---|---|
+| `consumable_id` | string | novo (inventory) | |
+| `consumable_sku`, `consumable_name`, `unit` | string? | novo (inventory) | Dados do artigo no momento do movimento, para o histórico não depender de leituras extra |
+| `type` | enum | novo (inventory) | `in` (entrada), `out` (saída) |
+| `quantity` | number | novo (inventory) | Sempre positiva |
+| `stock_before`, `stock_after` | number? | novo (inventory) | Stock físico antes e depois. Nos movimentos da App são os valores que a App conhecia (cache), por isso podem ser aproximados |
+| `source` | enum | novo (inventory) | `initial_stock` (criação do artigo), `manual_adjustment` (ajuste no backoffice), `appointment` (conclusão de uma intervenção na App) |
+| `reason` | string? | novo (inventory) | Motivo do ajuste manual |
+| `appointment_id` | string? | novo (App, finalizacao-evidencias) | Intervenção que gastou o produto, quando `source` é `appointment` |
+| `created_by` | string | novo (inventory) | `uid` de quem fez o movimento (admin ou técnico) |
+| `created_at` | timestamp | novo (inventory) | |
 
 ## `tickets`: pedidos de assistência e orçamento (criados na App Cliente)
 
@@ -167,11 +188,12 @@ Documento único, editado pelo admin no módulo `dashboard`. Comunicar à equipa
 
 ## Ficheiros (Firebase Storage, D-09)
 
-Caminhos: `tickets/{ticketId}/…`, `appointments/{appointmentId}/photos/…`, `appointments/{appointmentId}/survey/…`, `appointments/{appointmentId}/report.pdf`. Exige o plano Blaze (ativo, D-14).
+Caminhos: `tickets/{ticketId}/…`, `appointments/{appointmentId}/photos/…`, `appointments/{appointmentId}/survey/…`, `appointments/{appointmentId}/report.pdf`. Exige o plano Blaze (ativo, D-14). A assinatura do cliente fica em `appointments/{appointmentId}/photos/signature.png`, para usar as mesmas regras do Storage que as fotos da intervenção.
 
 ## Relações
 
 - Um `client` tem várias `pools`; uma `pool` tem vários `appointments` e vários `tickets`.
 - Um `appointment` tem um `service` e um técnico (`users`); regista várias `pool_readings` e vários `consumables_used`.
 - Um `service` prevê `base_consumables`.
+- Um `consumable` tem vários `stock_movements`; os que a App regista ao concluir uma intervenção apontam para o `appointment` (`appointment_id`).
 - Um `user` com role `client` pode estar ligado a um `client` (`clients.user_id`).
