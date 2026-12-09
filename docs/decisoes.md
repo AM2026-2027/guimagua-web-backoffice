@@ -34,7 +34,7 @@ Fluxo de uma avaria, do reporte à reparação. O progresso fica no campo `ticke
 
 | Passo | Quem | O que acontece | `quote_status` |
 |---|---|---|---|
-| 1. Reporte | Técnico (App Guimágua, durante uma visita) ou cliente (App Cliente) | Ticket com `category: 'breakdown'` e `status: 'pending'`. O da App Guimágua leva `source_appointment_id`, `reported_by` e marca `appointments.anomaly_reported: true` | `awaiting_diagnosis` (sem valor = o mesmo) |
+| 1. Reporte | Técnico (App Guimágua, durante uma visita) ou cliente (App Cliente) | Se a piscina já tiver um ticket de avaria à espera de diagnóstico, a avaria **junta-se a esse ticket** (ver "Agrupamento"); senão, cria-se um ticket com `category: 'breakdown'`, `status: 'pending'` e `quote_status: 'awaiting_diagnosis'`. Cada avaria fica em `anomalies`, com as suas fotografias. O ticket criado na App Guimágua leva `source_appointment_id` e `reported_by`; a visita fica com `appointments.anomaly_reported: true` | `awaiting_diagnosis` (gravado sempre ao criar; sem valor nos tickets antigos = o mesmo) |
 | 2. Visita de diagnóstico | Backoffice | Marca sempre uma visita técnica ligada ao ticket (`appointments.ticket_id`; `tickets.appointment_id` guarda a visita mais recente marcada a partir do pedido) | `awaiting_diagnosis` |
 | 3a. Avaria não confirmada | Técnico (App Guimágua) | Regista as notas do diagnóstico e o ticket fica **logo encerrado**: `status: 'responded'`, `response_message` com as notas, `responded_at`. Não volta ao backoffice | `not_confirmed` |
 | 3b. Avaria confirmada, tudo com preço | Técnico (App Guimágua) | Orçamento técnico completo no local (`quote_items` com preços tabelados). O técnico mostra o valor ao cliente, mas não regista a aceitação nem recebe pagamentos | `ready` |
@@ -49,6 +49,18 @@ Regras:
 - **Só o técnico** (`role: technician`) cria tickets `breakdown` na App Guimágua, lê os seus e escreve o diagnóstico e o orçamento técnico. O comercial e o cliente não veem preços nem orçamentos técnicos (regras do Firestore, D-13).
 - **Preços com IVA incluído:** `consumables.unit_price` (peças) e `services.base_price` (mão de obra dos serviços de reparação). Nunca se mostram nem guardam valores sem IVA.
 - Os pedidos `quote` continuam a ser pedidos de orçamento comercial (fora deste fluxo).
+
+Agrupamento (aditamento de 09/12/2026):
+- Cada piscina tem **no máximo um ticket de avaria aberto à espera de diagnóstico**: `category: 'breakdown'`, `quote_status: 'awaiting_diagnosis'` e `status` diferente de `responded`.
+- Qualquer avaria nova dessa piscina, seja do técnico (várias na mesma visita) ou do cliente (vários pedidos antes da visita), é **acrescentada a esse ticket**: entra em `anomalies` e as fotografias em `photo_paths`; `description` passa a ser o resumo de todas as avarias (uma linha por avaria) e `priority` a mais alta. Assim, o backoffice recebe tudo num só ticket.
+- Depois da visita de diagnóstico, o ticket sai de `awaiting_diagnosis`; uma avaria posterior abre um ticket novo.
+- A **App Cliente** segue a mesma regra ao criar pedidos `breakdown`.
+- Sem rede, a app pode não ver um ticket aberto entretanto e criar um segundo para a mesma piscina. É um caso raro e aceite: o backoffice vê os dois.
+- Os técnicos leem os tickets `breakdown` de qualquer piscina (as regras não conseguem limitar às piscinas da agenda de cada um): estes tickets são trabalho dos técnicos.
+
+Fotografias das avarias:
+- Ficam no Storage em `tickets/{ticketId}/anomaly_<epoch>.jpg`, comprimidas até 1,5 MB (até 3 por avaria). O ticket guarda os caminhos em `photo_paths` e cada avaria em `anomalies[].photo_paths`.
+- O técnico vê-as na App Guimágua; o backoffice mostra miniaturas no detalhe do ticket e abre cada fotografia num separador novo (onde também se pode descarregar).
 
 ### D-08: fluxo de criação de contas no módulo `team` (com as alterações da D-16)
 
