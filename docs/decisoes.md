@@ -38,7 +38,7 @@ Fluxo de uma avaria, do reporte à reparação. O progresso fica no campo `ticke
 | 1. Reporte | Técnico (App Guimágua, durante uma visita) ou cliente (App Cliente) | Se a piscina já tiver um ticket de avaria à espera de diagnóstico, a avaria **junta-se a esse ticket** (ver "Agrupamento"); senão, cria-se um ticket com `category: 'breakdown'`, `status: 'pending'` e `quote_status: 'awaiting_diagnosis'`. Cada avaria fica em `anomalies`, com as suas fotografias. O ticket criado na App Guimágua leva `source_appointment_id` e `reported_by`; a visita fica com `appointments.anomaly_reported: true` | `awaiting_diagnosis` (gravado sempre ao criar; sem valor nos tickets antigos = o mesmo) |
 | 2. Visita de diagnóstico | Backoffice | Marca sempre uma visita técnica ligada ao ticket (`appointments.ticket_id`; `tickets.appointment_id` guarda a visita mais recente marcada a partir do pedido) | `awaiting_diagnosis` |
 | 3a. Avaria não confirmada | Técnico (App Guimágua) | Regista as notas do diagnóstico e o ticket fica **logo encerrado**: `status: 'responded'`, `response_message` com as notas, `responded_at`. Não volta ao backoffice | `not_confirmed` |
-| 3b. Avaria confirmada, tudo com preço | Técnico (App Guimágua) | Orçamento técnico completo no local (`quote_items` com preços tabelados). O técnico mostra o valor ao cliente, mas não regista a aceitação nem recebe pagamentos | `ready` |
+| 3b. Avaria confirmada, tudo com preço | Técnico (App Guimágua) | Orçamento técnico completo no local (`quote_items`: peças e serviços com preço tabelado e mão de obra escrita pelo técnico). O técnico mostra o valor ao cliente, mas não regista a aceitação nem recebe pagamentos | `ready` |
 | 3c. Avaria confirmada, algum artigo sem preço | Técnico (App Guimágua) | Confirma a avaria e regista os artigos sem preço (`kind: 'unpriced'`). O pedido segue para o backoffice | `awaiting_supplier_prices` |
 | 4. Preços do fornecedor | Backoffice | Pede valores ao fornecedor, completa os preços e a previsão de entrega | `ready` |
 | 5. Apresentação | Backoffice | Envia o orçamento formal e a previsão de entrega ao cliente (canal único para o cliente) | `sent_to_client` |
@@ -48,8 +48,16 @@ Fluxo de uma avaria, do reporte à reparação. O progresso fica no campo `ticke
 
 Regras:
 - **Só o técnico** (`role: technician`) cria tickets `breakdown` na App Guimágua, lê os seus e escreve o diagnóstico e o orçamento técnico. O comercial e o cliente não veem preços nem orçamentos técnicos (regras do Firestore, D-13).
-- **Preços com IVA incluído:** `consumables.unit_price` (peças) e `services.base_price` (mão de obra dos serviços de reparação). Nunca se mostram nem guardam valores sem IVA.
+- **Preços com IVA incluído:** `consumables.unit_price` (peças), `services.base_price` (serviços tabelados) e o valor da mão de obra escrito pelo técnico. Nunca se mostram nem guardam valores sem IVA.
 - Os pedidos `quote` continuam a ser pedidos de orçamento comercial (fora deste fluxo).
+
+Orçamento técnico (aditamento de 09/12/2026, decisão do product owner):
+- As linhas de `quote_items` têm quatro tipos (`kind`):
+  - `part`: peça do inventário, com `consumable_id` e o `unit_price` da tabela;
+  - `service`: serviço tabelado do catálogo (qualquer serviço ativo, ex.: limpeza ou manutenção preventiva), com `service_id` e o `base_price`;
+  - `labour`: mão de obra escrita pelo técnico, com a descrição detalhada do trabalho em `description`, `quantity: 1` e o valor total em `unit_price`;
+  - `unpriced`: artigo sem preço, que o backoffice pede ao fornecedor. Também entram assim as peças e os serviços do catálogo sem preço tabelado (mantêm o `consumable_id` ou o `service_id`).
+- Na visita de diagnóstico, a App Guimágua só deixa concluir a intervenção depois de o diagnóstico estar registado.
 
 Agrupamento (aditamento de 09/12/2026):
 - Cada piscina tem **no máximo um ticket de avaria aberto à espera de diagnóstico**: `category: 'breakdown'`, `quote_status: 'awaiting_diagnosis'` e `status` diferente de `responded`.
