@@ -8,12 +8,14 @@ import ClientProfileCard from '../components/ClientProfileCard'
 import PoolInterventionsPanel from '../components/PoolInterventionsPanel'
 import PoolReadingsCard from '../components/PoolReadingsCard'
 import PoolSummaryCard from '../components/PoolSummaryCard'
+import TicketAnomaliesCard, { TicketPhotosList } from '../components/TicketAnomaliesCard'
 import TicketEquipmentCard from '../components/TicketEquipmentCard'
 import TicketHeader from '../components/TicketHeader'
 import TicketProgress from '../components/TicketProgress'
 import TicketResponsePanel from '../components/TicketResponsePanel'
 import TicketSlaCard from '../components/TicketSlaCard'
 import { useTicketDetail } from '../hooks/useTicketDetail'
+import { getLoosePhotoPaths, getTicketAnomalies } from '../utils/anomalies'
 import { formatTicketDateTime } from '../utils/labels'
 import { formatSlaCountdown, getSlaRemaining } from '../utils/sla'
 
@@ -107,6 +109,8 @@ export default function TicketDetailView({ ticketId, onBack }) {
 
   const ticket = detail.ticket
   const remainingMs = now === null ? null : getSlaRemaining(ticket.created_at, now)
+  const anomalies = getTicketAnomalies(ticket)
+  const loosePhotoPaths = getLoosePhotoPaths(ticket, anomalies)
   const confirmation =
     confirm?.status === 'responded'
       ? {
@@ -154,19 +158,24 @@ export default function TicketDetailView({ ticketId, onBack }) {
 
           <TicketEquipmentCard equipment={ticket.pool?.equipment} />
 
-          <section className={`${CARD_CLASS} p-5`} aria-labelledby="ticket-description-title">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h2 id="ticket-description-title" className="font-semibold text-slate-800">
-                Relato do cliente
-              </h2>
-              <time className="text-xs text-slate-500">
-                Recebido em {formatTicketDateTime(ticket.created_at)}
-              </time>
-            </div>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">
-              {ticket.description || 'O pedido não contém descrição.'}
-            </p>
-          </section>
+          {anomalies.length > 0 ? (
+            <TicketAnomaliesCard anomalies={anomalies} loosePhotoPaths={loosePhotoPaths} />
+          ) : (
+            <section className={`${CARD_CLASS} p-5`} aria-labelledby="ticket-description-title">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h2 id="ticket-description-title" className="font-semibold text-slate-800">
+                  Relato do cliente
+                </h2>
+                <time className="text-xs text-slate-500">
+                  Recebido em {formatTicketDateTime(ticket.created_at)}
+                </time>
+              </div>
+              <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                {ticket.description || 'O pedido não contém descrição.'}
+              </p>
+              {loosePhotoPaths.length > 0 && <TicketPhotosList paths={loosePhotoPaths} title="Fotografias do pedido" />}
+            </section>
+          )}
 
           <TicketResponsePanel
             ticket={ticket}
