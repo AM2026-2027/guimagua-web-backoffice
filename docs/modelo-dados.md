@@ -156,14 +156,15 @@ Registo das entradas e saídas de stock físico, escrito na mesma escrita atómi
 | `description` | string | base | |
 | `status` | enum | base | `pending` (pendente), `in_analysis` (em análise), `responded` (respondido). Um `breakdown` com a avaria não confirmada no diagnóstico fica logo `responded` (D-20) |
 | `priority` | string | base | Minúsculas `snake_case` (ex.: `low`, `normal`, `high`) |
-| `photo_paths` | string[] | alterado (era `photo_drive_ids`, D-09) | Fotos do cliente: `tickets/{id}/…` |
+| `photo_paths` | string[] | alterado (era `photo_drive_ids`, D-09) | Fotos do pedido: `tickets/{id}/…`. Nas avarias, `tickets/{id}/anomaly_<epoch>.jpg` (todas as fotografias de `anomalies`, D-20) |
 | `created_at` | timestamp | base | |
 | `response_message` | string? | proposto | Resposta do gestor |
 | `responded_at`, `updated_at` | timestamp? | proposto | |
 | `appointment_id` | string? | proposto | Visita mais recente marcada a partir do pedido (diagnóstico ou reparação); cada visita aponta para o pedido com `appointments.ticket_id` |
 | `source_appointment_id` | string? | novo (D-20) | Visita onde o técnico encontrou a anomalia (tickets criados na App Guimágua) |
-| `reported_by` | string? | novo (D-20) | `uid` do técnico que reportou a anomalia |
-| `quote_status` | enum? | novo (D-20) | Progresso do orçamento técnico de um `breakdown`: `awaiting_diagnosis`, `not_confirmed`, `awaiting_supplier_prices`, `ready`, `sent_to_client`, `accepted`, `rejected`, `paid`, `repair_scheduled`. Sem valor = `awaiting_diagnosis` |
+| `reported_by` | string? | novo (D-20) | `uid` do técnico que criou o ticket |
+| `anomalies` | `{ equipment?, description, priority, reported_by, reported_by_role, appointment_id?, photo_paths, reported_at }[]` | novo (D-20) | Avarias agrupadas no ticket (técnico e cliente). `equipment`: `filtration_pump`, `filter`, `salt_chlorinator`, `heating`, `lighting`, `electrical_panel`, `cleaning_robot`, `structure`, `other` (opcional nos pedidos do cliente); `priority`: `low`, `normal`, `high`; `reported_by_role`: `technician` ou `client`; `reported_at`: timestamp do dispositivo |
+| `quote_status` | enum? | novo (D-20) | Progresso do orçamento técnico de um `breakdown`: `awaiting_diagnosis`, `not_confirmed`, `awaiting_supplier_prices`, `ready`, `sent_to_client`, `accepted`, `rejected`, `paid`, `repair_scheduled`. Gravado `awaiting_diagnosis` ao criar um `breakdown` (é assim que se encontra o ticket aberto da piscina, D-20); sem valor nos tickets antigos = `awaiting_diagnosis` |
 | `diagnosis` | map? | novo (D-20) | Escrito pelo técnico na visita de diagnóstico: `{ confirmed: boolean, notes: string, appointment_id, diagnosed_by (uid), diagnosed_at }` |
 | `quote_items` | `{ kind, consumable_id?, service_id?, description, quantity, unit_price? }[]` | novo (D-20) | Linhas do orçamento técnico. `kind`: `part` (peça do inventário), `labour` (serviço de reparação), `unpriced` (artigo sem preço tabelado, completado pelo backoffice). `unit_price` em euros, **com IVA incluído** |
 | `delivery_estimate` | timestamp? | proposto (D-20) | Previsão de entrega das peças, preenchida pelo backoffice depois de falar com o fornecedor |
