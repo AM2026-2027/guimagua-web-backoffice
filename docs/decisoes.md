@@ -28,6 +28,7 @@ Este ficheiro é partilhado: só se altera com autorização, via PR `chore/*` p
 | D-19 | 04/12/2026 | **Sem compra nem venda de artigos nas apps:** nenhuma das apps permite comprar ou vender artigos. O card #88 (Checkout/Compra Rápida, `docs/05-app-cliente/checkout-compra-rapida/`) fica fora de âmbito. |
 | D-20 | 09/12/2026 | **Anomalias e orçamentos técnicos** (RF-TEC04): uma avaria reportada abre um ticket `breakdown`, que é sempre tratado pelo **técnico**, nunca pelo comercial ou orçamentista. Há sempre uma visita técnica de diagnóstico; no local, o técnico confirma a avaria e monta o orçamento com os preços tabelados. O que não tiver preço segue para o backoffice, que pede valores ao fornecedor e apresenta o orçamento e a previsão de entrega ao cliente. Se o cliente aceitar, a reparação é marcada depois do pagamento antecipado (registado no backoffice, D-19). Todos os preços são **com IVA incluído**. Fluxo completo mais abaixo. |
 | D-21 | 09/12/2026 | **Simulação da piscina na vistoria comercial** (RF-COM01–03): o comercial tira **uma foto do local** e, ainda na visita, a App Guimágua gera com IA uma imagem da piscina pretendida nesse espaço real, para mostrar ao cliente. A geração usa o **Firebase AI Logic** (Gemini Developer API, modelo `gemini-3.1-flash-image`), chamado pela app através do Firebase, sem chaves de API no código e sem Cloud Functions. **É a única exceção à regra das quotas gratuitas (D-14):** cada imagem gerada é cobrada ao projeto (plano Blaze). Limites: até **5 simulações por vistoria** (só contam as geradas) e orçamento de **50 €** definido pelo product owner na consola. Detalhes mais abaixo. |
+| D-22 | 10/12/2026 | **Telemetria simulada** (RF-WEB05, RF-CLI01): enquanto não houver sensores nas piscinas, os valores em tempo real do dashboard do backoffice e da App Cliente vêm de um **simulador**: um container Docker sempre a correr, num repositório próprio (`guimagua-simulador`), que escreve valores aleatórios mas realistas na coleção nova `pool_telemetry` (um documento por piscina, substituído a cada envio; **5 minutos** por omissão). Os dados simulados têm, de vez em quando, picos, episódios fora dos limiares e avarias do sensor, para o sistema detetar anomalias. Nunca entram em `pool_readings`, que continua a guardar só as leituras dos técnicos; quando o técnico regista leituras manuais, o sistema compara-as com a telemetria para detetar possíveis avarias dos sensores. Quando houver sensores, passam a escrever no mesmo sítio e as apps não mudam. Detalhes mais abaixo. |
 
 ### D-20: anomalias e orçamentos técnicos
 
@@ -89,6 +90,32 @@ Regras:
 - **Regras (D-13):** o comercial atualiza os seus agendamentos (estado, timestamps, `checklist_results`, `survey`, `photo_paths`, `updated_at`) e escreve no Storage só `appointments/{id}/survey/site.jpg` e `simulation.jpg` (JPEG até 1,5 MB) das visitas que lhe estão atribuídas.
 - O backoffice mostra a vistoria (tipo de projeto, piscina pretendida, foto do local e simulação) num módulo do Grupo A.
 - Mudar de modelo é mudar só o nome na app (`FirebaseSimulationGenerator`).
+
+### D-22: telemetria simulada
+
+Porquê assim:
+- **Firestore e não Realtime Database:** o backoffice e as duas apps já usam o Firestore com subscrições em tempo real e as mesmas regras; o Realtime Database obrigava a um SDK novo nos três projetos e a regras à parte. Os diagramas da App Cliente já preveem a telemetria lida do Firestore (`observePoolTelemetry`).
+- **Um documento por piscina, substituído:** o dashboard e a App Cliente só precisam do valor atual. O histórico para gráficos fica para depois (seria uma decisão nova).
+- **Quotas (D-14):** com um envio a cada 5 minutos são 288 escritas por piscina por dia; a quota gratuita (20 000 escritas por dia) chega para cerca de 50 piscinas e ainda sobra para as apps. Cada subscrição aberta conta uma leitura por envio. O intervalo é configurável: nas demonstrações pode descer para 30–60 segundos, com poucas piscinas.
+
+O simulador (repositório `guimagua-simulador`):
+- Node 22 com o `firebase-admin`, `Dockerfile` e `docker-compose.yml` com `restart: unless-stopped`.
+- Lê as piscinas ativas (`pools.is_active`) de tempos a tempos, por isso uma piscina nova passa a ter telemetria sem configurar nada.
+- Valores realistas: variam devagar à volta do ideal, dentro dos intervalos válidos do dicionário de dados; a temperatura segue o ciclo do dia.
+- **Anomalias simuladas** (decisão do product owner), para o sistema as detetar:
+  - **episódios na água:** a água sai dos limiares de `settings/alert_thresholds` durante 1–6 horas (ex.: o cloro a descer);
+  - **picos:** 1 ou 2 envios com um valor extremo, alto ou baixo;
+  - **avarias do sensor:** durante 12–72 horas o sensor envia um valor errado (desvio fixo, valor parado ou desvio a crescer), com a água bem.
+- Os eventos ficam nos registos do container, para se saber o que foi simulado. Para demonstrações, um ficheiro local de cenários provoca um evento numa piscina concreta.
+- **Credenciais:** uma conta de serviço própria, só com acesso ao Firestore (função "Cloud Datastore User"). A chave JSON fica num ficheiro montado no container (`GOOGLE_APPLICATION_CREDENTIALS`) e **nunca vai para o Git**. O SDK de administração não passa pelas regras do Firestore.
+- **Onde corre:** nesta fase, num PC da equipa com o Docker Desktop. Para estar sempre ligado, numa VM `e2-micro` do nível gratuito do Google Cloud, no mesmo projeto. O Cloud Run não serve, porque um processo sempre ligado obriga a pagar uma instância mínima.
+
+Comparação com a leitura manual (decisão do product owner):
+- Quando o técnico regista as leituras manuais na intervenção, o sistema compara-as com a telemetria atual da piscina. Uma diferença grande indica uma **possível avaria do sensor**, que fica registada e aparece no backoffice.
+- As tolerâncias, onde fica registado e como aparece no backoffice e na app definem-se no plano desse módulo (App Guimágua e backoffice) e acrescentam-se a esta decisão.
+
+Regras (D-13), publicadas pelo product owner:
+- `pool_telemetry`: o admin lê tudo; o cliente lê só os documentos das suas piscinas (`client_id`); ninguém escreve a partir das apps nem do backoffice.
 
 ### D-08: fluxo de criação de contas no módulo `team` (com as alterações da D-16)
 
