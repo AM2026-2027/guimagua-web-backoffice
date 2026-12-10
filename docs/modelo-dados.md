@@ -184,6 +184,9 @@ Registo das entradas e saídas de stock físico, escrito na mesma escrita atómi
 | `temperature_c` | number | base | Válido 0–45 |
 | `salinity_gl` | number? | base | |
 | `timestamp` | timestamp | base | |
+| `source` | string | novo (D-22) | `manual` (técnico, App Guimágua). As leituras antigas, sem este campo, contam como manuais. O backoffice mostra a etiqueta "Manual · técnico" |
+| `tech_id` | string | novo (D-22) | `uid` do técnico que fez a leitura, para a etiqueta "Manual · técnico" sem ler o agendamento. As leituras antigas não o têm |
+| `telemetry_check` | map? | novo (D-22) | Comparação com o sensor no fecho: `status` (`ok`, `mismatch` = possível avaria do sensor, `unavailable` = sem telemetria com 30 minutos ou menos), `metrics` (lista: `ph`, `chlorine`, `temperature`, `salinity`), `telemetry` (`ph_level`, `chlorine_ppm`, `temperature_c`, `salinity_gl`, `source`, `updated_at`: o valor do sensor nesse momento) e `tolerances` (as tolerâncias usadas) |
 
 ## `pool_telemetry/{poolId}`: telemetria em tempo real (coleção nova, D-22)
 
@@ -199,6 +202,7 @@ Um documento por piscina, com o id da piscina, substituído a cada envio. Nesta 
 | `salinity_gl` | number? | novo (D-22) | |
 | `source` | string | novo (D-22) | `simulator` (nesta fase) ou `sensor` |
 | `updated_at` | timestamp | novo (D-22) | `serverTimestamp()` do envio; um valor antigo indica que o simulador (ou o sensor) parou |
+| `recent` | array | novo (D-22) | Últimas 10 leituras, da mais recente para a mais antiga: `ph_level`, `chlorine_ppm`, `temperature_c`, `salinity_gl`, `at` (timestamp do envio, dado por quem escreve: o Firestore não aceita `serverTimestamp()` dentro de listas). O backoffice mostra-as com a etiqueta "Sensor" |
 
 ## `settings/alert_thresholds`: limiares de alerta (coleção nova, D-11)
 
@@ -209,6 +213,10 @@ Documento único, editado pelo admin no módulo `dashboard`. Comunicar à equipa
 | `ph_min`, `ph_max` | number | novo (D-11) | Valores iniciais 7.2 e 7.6 (RF-WEB05) |
 | `chlorine_min_ppm`, `chlorine_max_ppm` | number | novo (D-11) | Têm de estar dentro do intervalo válido 0.5–3.0 |
 | `temperature_min_c`, `temperature_max_c` | number | novo (D-11) | Têm de estar dentro do intervalo válido 0–45 |
+| `sensor_tolerance_ph` | number | novo (D-22) | Diferença máxima entre a leitura manual e o sensor. Inicial 0,3; maior do que 0 e no máximo 1,0 |
+| `sensor_tolerance_chlorine_ppm` | number | novo (D-22) | Inicial 0,5; no máximo 1,0 |
+| `sensor_tolerance_temperature_c` | number | novo (D-22) | Inicial 2,0; no máximo 5,0 |
+| `sensor_tolerance_salinity_gl` | number | novo (D-22) | Inicial 0,5; no máximo 2,0 |
 | `updated_at` | timestamp | novo (D-11) | |
 | `updated_by` | string | novo (D-11) | `uid` do admin |
 

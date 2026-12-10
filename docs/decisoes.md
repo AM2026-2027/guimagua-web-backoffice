@@ -95,12 +95,13 @@ Regras:
 
 Porquê assim:
 - **Firestore e não Realtime Database:** o backoffice e as duas apps já usam o Firestore com subscrições em tempo real e as mesmas regras; o Realtime Database obrigava a um SDK novo nos três projetos e a regras à parte. Os diagramas da App Cliente já preveem a telemetria lida do Firestore (`observePoolTelemetry`).
-- **Um documento por piscina, substituído:** o dashboard e a App Cliente só precisam do valor atual. O histórico para gráficos fica para depois (seria uma decisão nova).
+- **Um documento por piscina, substituído:** o dashboard e a App Cliente só precisam do valor atual. Para haver algum registo, o mesmo documento guarda também as **últimas 10 leituras** (`recent`), sem escritas nem leituras a mais (decisão do product owner). Um histórico maior, para gráficos, fica para quando houver sensores reais (seria uma decisão nova; por exemplo, uma média por hora).
 - **Quotas (D-14):** com um envio a cada 5 minutos são 288 escritas por piscina por dia; a quota gratuita (20 000 escritas por dia) chega para cerca de 50 piscinas e ainda sobra para as apps. Cada subscrição aberta conta uma leitura por envio. O intervalo é configurável: nas demonstrações pode descer para 30–60 segundos, com poucas piscinas.
 
 O simulador (repositório `guimagua-simulador`):
 - Node 22 com o `firebase-admin`, `Dockerfile` e `docker-compose.yml` com `restart: unless-stopped`.
 - Lê as piscinas ativas (`pools.is_active`) de tempos a tempos, por isso uma piscina nova passa a ter telemetria sem configurar nada.
+- Mantém em memória as últimas 10 leituras de cada piscina e escreve-as em `recent`, na mesma escrita do valor atual; ao arrancar, lê uma vez o documento de cada piscina para não perder a lista. Quando houver sensores reais, quem escrever os dados mantém esta lista da mesma forma.
 - Valores realistas: variam devagar à volta do ideal, dentro dos intervalos válidos do dicionário de dados; a temperatura segue o ciclo do dia.
 - **Anomalias simuladas** (decisão do product owner), para o sistema as detetar:
   - **episódios na água:** a água sai dos limiares de `settings/alert_thresholds` durante 1–6 horas (ex.: o cloro a descer);
@@ -111,11 +112,17 @@ O simulador (repositório `guimagua-simulador`):
 - **Onde corre:** nesta fase, num PC da equipa com o Docker Desktop. Para estar sempre ligado, numa VM `e2-micro` do nível gratuito do Google Cloud, no mesmo projeto. O Cloud Run não serve, porque um processo sempre ligado obriga a pagar uma instância mínima.
 
 Comparação com a leitura manual (decisão do product owner):
-- Quando o técnico regista as leituras manuais na intervenção, o sistema compara-as com a telemetria atual da piscina. Uma diferença grande indica uma **possível avaria do sensor**, que fica registada e aparece no backoffice.
-- As tolerâncias, onde fica registado e como aparece no backoffice e na app definem-se no plano desse módulo (App Guimágua e backoffice) e acrescentam-se a esta decisão.
+- Quando o técnico regista as leituras manuais na intervenção, o sistema compara-as com a telemetria atual da piscina. Uma diferença maior do que a tolerância indica uma **possível avaria do sensor**, que fica registada e aparece no backoffice.
+- **Tolerâncias** (diferença máxima entre a leitura manual e o sensor): ficam em `settings/alert_thresholds` e o admin edita-as no modal de limiares do dashboard. Valores iniciais: pH 0,3; cloro 0,5 ppm; temperatura 2,0 °C; salinidade 0,5 g/L. Cada uma tem de ser maior do que 0 e no máximo pH 1,0; cloro 1,0; temperatura 5,0; salinidade 2,0. Se faltar, a app usa o valor inicial.
+- **Na App Guimágua:** ao lado de cada campo das leituras aparece o valor do sensor e há quanto tempo foi enviado. Se a diferença passar a tolerância, aparece um aviso para o técnico confirmar a leitura; o aviso **não impede** o fecho. A telemetria só conta se tiver no máximo **30 minutos**; mais antiga ou inexistente, a app mostra "Sensor sem dados recentes" e não compara.
+- **No fecho:** a `pool_reading` grava `source: 'manual'`, `tech_id` e `telemetry_check` (resultado da comparação e valores do sensor nesse momento), no mesmo `WriteBatch` (o fecho continua a funcionar offline, porque o sensor já foi lido antes).
+- **No backoffice:** um cartão no dashboard com as possíveis avarias de sensores (leitura manual e sensor lado a lado), a partir das leituras que o dashboard já carrega; na ficha do cliente, cada piscina mostra as últimas 10 leituras do sensor.
+- **Origem identificada:** em todos os ecrãs do backoffice, cada leitura tem a etiqueta "Manual · técnico" ou "Sensor" (decisão do product owner). As `pool_readings` antigas, sem `source`, contam como manuais.
 
 Regras (D-13), publicadas pelo product owner:
-- `pool_telemetry`: o admin lê tudo; o cliente lê só os documentos das suas piscinas (`client_id`); ninguém escreve a partir das apps nem do backoffice.
+- `pool_telemetry`: o admin e o técnico leem tudo (o técnico precisa do valor do sensor para a comparação); o cliente lê só os documentos das suas piscinas (`client_id`); ninguém escreve a partir das apps nem do backoffice.
+- `pool_readings`: as regras de escrita do técnico passam a aceitar os campos `source`, `tech_id` (igual ao `uid` de quem escreve) e `telemetry_check`.
+- `settings/alert_thresholds`: o admin passa a escrever também os campos `sensor_tolerance_*`.
 
 ### D-08: fluxo de criação de contas no módulo `team` (com as alterações da D-16)
 
