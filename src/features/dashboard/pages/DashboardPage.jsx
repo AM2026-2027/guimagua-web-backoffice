@@ -10,6 +10,7 @@ import KpiCards from '../components/KpiCards'
 import LowStockCard from '../components/LowStockCard'
 import PoolAlertsCard from '../components/PoolAlertsCard'
 import RecentTicketsCard from '../components/RecentTicketsCard'
+import SensorMismatchCard from '../components/SensorMismatchCard'
 import ThresholdsModal from '../components/ThresholdsModal'
 import TodayScheduleCard from '../components/TodayScheduleCard'
 import { useDashboard } from '../hooks/useDashboard'
@@ -167,9 +168,16 @@ export default function DashboardPage() {
                 <PoolAlertsCard
                   poolStatuses={poolStatuses}
                   thresholds={data.thresholds}
+                  staffById={data.staffById}
                   filter={alertFilter}
                   onFilterChange={setAlertFilter}
                   onOpenThresholds={openThresholdsModal}
+                />
+                <SensorMismatchCard
+                  readings={data.sensorMismatches}
+                  poolsById={data.poolsById}
+                  clientsById={data.clientsById}
+                  staffById={data.staffById}
                 />
                 <RecentTicketsCard
                   tickets={data.recentTickets}

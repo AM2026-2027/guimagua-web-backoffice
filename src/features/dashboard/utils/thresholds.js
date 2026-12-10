@@ -15,9 +15,29 @@ export const THRESHOLD_LIMITS = {
   temperature: { min: 0, max: 45, label: 'Temperatura', unit: '°C' },
 }
 
+// Diferença máxima entre a leitura manual e o sensor (D-22): valor inicial e máximo aceite de cada uma.
+export const SENSOR_TOLERANCES = [
+  { key: 'sensor_tolerance_ph', label: 'pH', unit: '', initial: 0.3, max: 1.0, step: '0.1' },
+  { key: 'sensor_tolerance_chlorine_ppm', label: 'Cloro livre', unit: 'ppm', initial: 0.5, max: 1.0, step: '0.1' },
+  { key: 'sensor_tolerance_temperature_c', label: 'Temperatura', unit: '°C', initial: 2.0, max: 5.0, step: '0.5' },
+  { key: 'sensor_tolerance_salinity_gl', label: 'Salinidade', unit: 'g/L', initial: 0.5, max: 2.0, step: '0.1' },
+]
+
+function resolveTolerance(raw, tolerance) {
+  const value = Number(raw?.[tolerance.key])
+  return raw?.[tolerance.key] !== undefined && raw?.[tolerance.key] !== null && Number.isFinite(value) && value > 0 && value <= tolerance.max
+    ? value
+    : tolerance.initial
+}
+
+function resolveTolerances(raw) {
+  return Object.fromEntries(SENSOR_TOLERANCES.map((tolerance) => [tolerance.key, resolveTolerance(raw, tolerance)]))
+}
+
 export function resolveThresholds(raw) {
-  if (!raw) return { ...DEFAULT_THRESHOLDS }
+  if (!raw) return { ...DEFAULT_THRESHOLDS, ...resolveTolerances(null) }
   return {
+    ...resolveTolerances(raw),
     ph_min: Number.isFinite(Number(raw.ph_min)) ? Number(raw.ph_min) : DEFAULT_THRESHOLDS.ph_min,
     ph_max: Number.isFinite(Number(raw.ph_max)) ? Number(raw.ph_max) : DEFAULT_THRESHOLDS.ph_max,
     chlorine_min_ppm: Number.isFinite(Number(raw.chlorine_min_ppm))
@@ -46,6 +66,7 @@ export function toThresholdsFormState(thresholds) {
     chlorine_max_ppm: String(resolved.chlorine_max_ppm),
     temperature_min_c: String(resolved.temperature_min_c),
     temperature_max_c: String(resolved.temperature_max_c),
+    ...Object.fromEntries(SENSOR_TOLERANCES.map((tolerance) => [tolerance.key, String(resolved[tolerance.key])])),
   }
 }
 
@@ -75,12 +96,22 @@ function validatePair(form, minKey, maxKey, bounds, errors) {
   return { minVal, maxVal }
 }
 
-/** Valida os 6 limiares contra os intervalos oficiais e devolve `{ errors, payload }`. */
+/** Valida os 6 limiares contra os intervalos oficiais e as 4 tolerâncias do sensor; devolve `{ errors, payload }`. */
 export function validateThresholdsForm(form) {
   const errors = {}
   const ph = validatePair(form, 'ph_min', 'ph_max', THRESHOLD_LIMITS.ph, errors)
   const chlorine = validatePair(form, 'chlorine_min_ppm', 'chlorine_max_ppm', THRESHOLD_LIMITS.chlorine, errors)
   const temperature = validatePair(form, 'temperature_min_c', 'temperature_max_c', THRESHOLD_LIMITS.temperature, errors)
+  const tolerances = {}
+  SENSOR_TOLERANCES.forEach((tolerance) => {
+    const value = parseFieldNumber(form[tolerance.key])
+    const suffix = tolerance.unit ? ` ${tolerance.unit}` : ''
+    if (value === null || value <= 0 || value > tolerance.max) {
+      errors[tolerance.key] = `Deve ser maior do que 0 e no máximo ${formatPtNumber(tolerance.max, 1)}${suffix}.`
+    } else {
+      tolerances[tolerance.key] = value
+    }
+  })
 
   if (Object.keys(errors).length > 0) {
     return { errors, payload: null }
@@ -95,6 +126,7 @@ export function validateThresholdsForm(form) {
       chlorine_max_ppm: Number(chlorine.maxVal),
       temperature_min_c: Number(temperature.minVal),
       temperature_max_c: Number(temperature.maxVal),
+      ...tolerances,
     },
   }
 }
