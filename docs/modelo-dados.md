@@ -185,6 +185,21 @@ Registo das entradas e saídas de stock físico, escrito na mesma escrita atómi
 | `salinity_gl` | number? | base | |
 | `timestamp` | timestamp | base | |
 
+## `pool_telemetry/{poolId}`: telemetria em tempo real (coleção nova, D-22)
+
+Um documento por piscina, com o id da piscina, substituído a cada envio. Nesta fase é escrito pelo simulador (`guimagua-simulador`); quando houver sensores, são eles que o escrevem. Só leitura no backoffice e nas apps. Comunicar à equipa Android (a App Cliente mostra estes valores, RF-CLI01).
+
+| Campo | Tipo | Origem | Notas |
+|---|---|---|---|
+| `pool_id` | string | novo (D-22) | Igual ao id do documento |
+| `client_id` | string | novo (D-22) | Cópia de `pools.client_id`, para as regras deixarem cada cliente ler só as suas piscinas sem leituras extra |
+| `ph_level` | number | novo (D-22) | Mesmos nomes e intervalos válidos de `pool_readings`; alerta fora dos limiares de `settings/alert_thresholds` |
+| `chlorine_ppm` | number | novo (D-22) | |
+| `temperature_c` | number | novo (D-22) | |
+| `salinity_gl` | number? | novo (D-22) | |
+| `source` | string | novo (D-22) | `simulator` (nesta fase) ou `sensor` |
+| `updated_at` | timestamp | novo (D-22) | `serverTimestamp()` do envio; um valor antigo indica que o simulador (ou o sensor) parou |
+
 ## `settings/alert_thresholds`: limiares de alerta (coleção nova, D-11)
 
 Documento único, editado pelo admin no módulo `dashboard`. Comunicar à equipa Android (a App Cliente usa os mesmos limiares nos alertas).
@@ -203,7 +218,7 @@ Caminhos: `tickets/{ticketId}/…`, `appointments/{appointmentId}/photos/…`, `
 
 ## Relações
 
-- Um `client` tem várias `pools`; uma `pool` tem vários `appointments` e vários `tickets`.
+- Um `client` tem várias `pools`; uma `pool` tem vários `appointments` e vários `tickets`, e um documento `pool_telemetry` (o mesmo id).
 - Um `appointment` tem um `service` e um técnico (`users`); regista várias `pool_readings` e vários `consumables_used`.
 - Um `service` prevê `base_consumables`.
 - Um `consumable` tem vários `stock_movements`; os que a App regista ao concluir uma intervenção apontam para o `appointment` (`appointment_id`).
