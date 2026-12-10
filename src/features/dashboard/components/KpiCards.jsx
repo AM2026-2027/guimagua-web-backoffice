@@ -35,6 +35,8 @@ export default function KpiCards({
   activeClientsCount,
   criticalConsumables,
   totalActiveConsumables,
+  sensorAlertCount,
+  sensorCount,
 }) {
   const completedToday = todayAppointments.filter((item) => item.status === 'completed').length
   const inProgressToday = todayAppointments.filter((item) => item.status === 'in_progress').length
@@ -43,7 +45,7 @@ export default function KpiCards({
   ).length
 
   return (
-    <section aria-label="Indicadores operacionais" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label="Indicadores operacionais" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       <KpiCard
         label="Pedidos em aberto"
         value={openTicketsCount}
@@ -79,6 +81,15 @@ export default function KpiCards({
         footnote={`${physicalLowCount} abaixo do mínimo físico (em ${totalActiveConsumables} artigos)`}
         linkTo="/inventory"
         linkLabel="Ver inventário"
+      />
+      <KpiCard
+        label="Alertas do sensor"
+        value={sensorAlertCount}
+        badge={sensorAlertCount > 0 ? 'Agora' : 'Conforme'}
+        accentClass={sensorAlertCount > 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}
+        footnote={`Piscinas com o sensor fora dos limiares (em ${sensorCount} com telemetria)`}
+        linkTo="#sensores"
+        linkLabel="Ver sensores"
       />
     </section>
   )

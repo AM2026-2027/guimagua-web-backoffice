@@ -7,6 +7,7 @@ import NewAppointmentDialog from '../../agenda/components/NewAppointmentDialog'
 import { formatDateTime } from '../../agenda/utils/date'
 import { useAuth } from '../../auth/hooks/useAuth'
 import KpiCards from '../components/KpiCards'
+import LiveTelemetryCard from '../components/LiveTelemetryCard'
 import LowStockCard from '../components/LowStockCard'
 import PoolAlertsCard from '../components/PoolAlertsCard'
 import RecentTicketsCard from '../components/RecentTicketsCard'
@@ -14,7 +15,9 @@ import SensorMismatchCard from '../components/SensorMismatchCard'
 import ThresholdsModal from '../components/ThresholdsModal'
 import TodayScheduleCard from '../components/TodayScheduleCard'
 import { useDashboard } from '../hooks/useDashboard'
+import { usePoolTelemetry } from '../hooks/usePoolTelemetry'
 import { formatLisbonDateTime, formatLisbonTodayLabel, toDate } from '../utils/labels'
+import { buildTelemetryStatuses, countSensorAlerts } from '../utils/telemetry'
 import { evaluateReadingAlerts, isCriticalConsumable } from '../utils/thresholds'
 
 export default function DashboardPage() {
@@ -31,7 +34,9 @@ export default function DashboardPage() {
     clearActionError,
   } = useDashboard()
 
+  const telemetry = usePoolTelemetry()
   const [alertFilter, setAlertFilter] = useState('alerts')
+  const [telemetryFilter, setTelemetryFilter] = useState('alerts')
   const [thresholdsModalOpen, setThresholdsModalOpen] = useState(false)
   const [appointmentDialogOpen, setAppointmentDialogOpen] = useState(false)
   const [notice, setNotice] = useState('')
@@ -54,6 +59,11 @@ export default function DashboardPage() {
           const bTime = toDate(b.reading.timestamp)?.getTime() ?? 0
           return bTime - aTime
         })
+    : []
+
+  // Telemetria em tempo real (D-22): os limiares vêm do dashboard, por isso mudam logo ao gravar no modal.
+  const telemetryStatuses = data
+    ? buildTelemetryStatuses(telemetry.items, data.thresholds, telemetry.poolsById, telemetry.clientsById, telemetry.nowMs)
     : []
 
   const criticalConsumables = data
@@ -161,10 +171,18 @@ export default function DashboardPage() {
               activeClientsCount={data.activeClientsCount}
               criticalConsumables={criticalConsumables}
               totalActiveConsumables={data.activeConsumables.length}
+              sensorAlertCount={countSensorAlerts(telemetryStatuses)}
+              sensorCount={telemetryStatuses.length}
             />
 
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)]">
               <div className="space-y-5">
+                <LiveTelemetryCard
+                  telemetry={telemetry}
+                  statuses={telemetryStatuses}
+                  filter={telemetryFilter}
+                  onFilterChange={setTelemetryFilter}
+                />
                 <PoolAlertsCard
                   poolStatuses={poolStatuses}
                   thresholds={data.thresholds}

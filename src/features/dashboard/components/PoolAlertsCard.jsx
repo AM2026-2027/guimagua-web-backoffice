@@ -63,7 +63,7 @@ export default function PoolAlertsCard({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="pool-alerts-heading" className="text-base font-semibold text-slate-800">
-              Alertas das Piscinas
+              Alertas das leituras manuais
             </h2>
             <span
               className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
