@@ -32,6 +32,7 @@ const RECENT_TICKETS_LIMIT = 5
 const TODAY_APPOINTMENTS_LIMIT = 50
 const CONSUMABLES_LIMIT = 200
 const POOL_READINGS_LIMIT = 100
+const SENSOR_MISMATCHES_LIMIT = 10
 
 function normalize(snapshot) {
   return { id: snapshot.id, ...snapshot.data() }
@@ -179,18 +180,24 @@ export async function getDashboardSnapshot() {
   const activeConsumables = activeConsumablesSnap.docs.map(normalize)
 
   // D-12: um alerta corresponde à leitura mais recente de cada piscina (a query já vem ordenada por `timestamp` desc).
+  const recentReadings = recentReadingsSnap.docs.map(normalize)
   const latestByPool = new Map()
-  recentReadingsSnap.docs.forEach((docSnap) => {
-    const reading = normalize(docSnap)
+  recentReadings.forEach((reading) => {
     if (reading.pool_id && !latestByPool.has(reading.pool_id)) {
       latestByPool.set(reading.pool_id, reading)
     }
   })
   const latestReadings = [...latestByPool.values()]
 
+  // D-22: leituras manuais longe da telemetria (possível avaria do sensor), das mesmas leituras já carregadas.
+  const sensorMismatches = recentReadings
+    .filter((reading) => reading.telemetry_check?.status === 'mismatch')
+    .slice(0, SENSOR_MISMATCHES_LIMIT)
+
   // Carrega apenas as piscinas e clientes efetivamente referenciados nos blocos visíveis.
   const referencedPoolIds = [
     ...latestReadings.map((reading) => reading.pool_id),
+    ...sensorMismatches.map((reading) => reading.pool_id),
     ...todayAppointments.map((appointment) => appointment.pool_id),
     ...recentTickets.map((ticket) => ticket.pool_id),
   ]
@@ -214,6 +221,7 @@ export async function getDashboardSnapshot() {
     staffById,
     activeConsumables,
     latestReadings,
+    sensorMismatches,
     poolsById,
     clientsById,
     fetchedAt: new Date().toISOString(),

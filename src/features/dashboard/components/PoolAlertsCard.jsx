@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { CARD_CLASS, SECONDARY_BUTTON } from '../../../shared/components/uiClasses'
-import { formatLisbonDateTime, formatRelativeAge } from '../utils/labels'
+import { formatLisbonDateTime, formatRelativeAge, readingSourceLabel } from '../utils/labels'
 import { formatPtNumber } from '../utils/thresholds'
 
 const FILTER_OPTIONS = [
@@ -43,6 +43,7 @@ function ReadingMetric({ label, value, unit, deviation }) {
 export default function PoolAlertsCard({
   poolStatuses,
   thresholds,
+  staffById,
   filter,
   onFilterChange,
   onOpenThresholds,
@@ -157,6 +158,11 @@ export default function PoolAlertsCard({
                       {client?.name ? `${client.name} · ` : ''}
                       {pool?.local_address && pool?.name ? `${pool.local_address} · ` : ''}
                       Leitura {formatRelativeAge(reading.timestamp)} ({formatLisbonDateTime(reading.timestamp)})
+                    </p>
+                    <p className="mt-1">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">
+                        {readingSourceLabel(reading, staffById)}
+                      </span>
                     </p>
                   </div>
 

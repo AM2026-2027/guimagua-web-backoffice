@@ -9,7 +9,13 @@ import {
   SECONDARY_BUTTON,
 } from '../../../shared/components/uiClasses'
 import { formatLisbonDateTime } from '../utils/labels'
-import { THRESHOLD_LIMITS, toThresholdsFormState, validateThresholdsForm } from '../utils/thresholds'
+import {
+  SENSOR_TOLERANCES,
+  THRESHOLD_LIMITS,
+  formatPtNumber,
+  toThresholdsFormState,
+  validateThresholdsForm,
+} from '../utils/thresholds'
 
 export default function ThresholdsModal({ thresholds, saving, serverError, onClose, onSave }) {
   const [form, setForm] = useState(() => toThresholdsFormState(thresholds))
@@ -155,6 +161,43 @@ export default function ThresholdsModal({ thresholds, saving, serverError, onClo
                 />
               )}
             </FormField>
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4">
+          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-primary">
+            Diferença máxima entre a leitura manual e o sensor
+          </legend>
+          <p className="text-xs text-slate-500">
+            Quando o técnico regista uma leitura mais afastada do sensor do que estes valores, a App Guimágua avisa-o e o
+            dashboard mostra uma possível avaria do sensor (D-22).
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {SENSOR_TOLERANCES.map((tolerance) => (
+              <FormField
+                key={tolerance.key}
+                id={`threshold-${tolerance.key}`}
+                label={`${tolerance.label}${tolerance.unit ? ` (${tolerance.unit})` : ''}`}
+                hint={`Até ${formatPtNumber(tolerance.max, 1)}${tolerance.unit ? ` ${tolerance.unit}` : ''}`}
+                required
+                error={errors[tolerance.key]}
+              >
+                {(fieldProps) => (
+                  <input
+                    {...fieldProps}
+                    name={tolerance.key}
+                    type="number"
+                    step={tolerance.step}
+                    min="0"
+                    max={tolerance.max}
+                    value={form[tolerance.key]}
+                    onChange={handleChange}
+                    disabled={saving}
+                    className={inputClass(tolerance.key)}
+                  />
+                )}
+              </FormField>
+            ))}
           </div>
         </fieldset>
 

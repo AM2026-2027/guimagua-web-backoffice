@@ -80,6 +80,16 @@ export function formatLisbonTime(value) {
   }).format(date)
 }
 
+/**
+ * Origem de uma leitura (decisão do product owner, D-22): "Manual · técnico" para as `pool_readings`
+ * (as antigas, sem `source`, também são manuais) e "Sensor" para a telemetria.
+ */
+export function readingSourceLabel(reading, staffById = {}) {
+  if (reading?.source && reading.source !== 'manual') return 'Sensor'
+  const techName = reading?.tech_id ? staffById[reading.tech_id]?.name : null
+  return techName ? `Manual · ${techName}` : 'Manual'
+}
+
 export function formatLisbonDateTime(value) {
   const date = toDate(value)
   if (!date) return '—'

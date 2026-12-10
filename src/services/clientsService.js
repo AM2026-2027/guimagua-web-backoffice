@@ -20,6 +20,7 @@ const CLIENTS = 'clients'
 const POOLS = 'pools'
 const APPOINTMENTS = 'appointments'
 const POOL_READINGS = 'pool_readings'
+const POOL_TELEMETRY = 'pool_telemetry'
 // Documento com o contador do número sequencial de cliente (campo novo — validar com a equipa Android).
 const COUNTERS_DOC = ['settings', 'counters']
 
@@ -233,6 +234,15 @@ export async function listRecentAppointmentsByPool(poolId, max = 10) {
     query(collection(db, APPOINTMENTS), where('pool_id', '==', poolId), orderBy('date', 'desc'), limit(max)),
   )
   return snapshot.docs.map(normalize)
+}
+
+/**
+ * Telemetria da piscina (`pool_telemetry/{poolId}`, D-22): valor atual do sensor e as últimas 10 leituras
+ * (`recent`). Um documento, uma leitura; `null` se a piscina ainda não tem telemetria.
+ */
+export async function getPoolTelemetry(poolId) {
+  const snapshot = await getDoc(doc(db, POOL_TELEMETRY, poolId))
+  return snapshot.exists() ? normalize(snapshot) : null
 }
 
 /** Última leitura físico-química da piscina. Exige o índice composto pool_id + timestamp (desc). */
