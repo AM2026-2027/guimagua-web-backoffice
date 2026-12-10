@@ -16,6 +16,7 @@ import {
   eligibleStaff,
   formInterval,
   newFormState,
+  newFormStateFromTicket,
   toCreatePayload,
   toFormState,
   toReschedulePayload,
@@ -27,6 +28,7 @@ import { formatDuration, serviceTypeLabel, staffRoleLabel } from '../utils/label
 import { busyStaff, endsAfterWorkday, serviceDuration } from '../utils/schedule'
 import { hasStockRisk, serviceConsumableDeltas, stockLines } from '../utils/stock'
 import ClientPoolPicker from './ClientPoolPicker'
+import OriginSummary from './OriginSummary'
 import RequiredConsumablesList from './RequiredConsumablesList'
 import SchedulingAlerts from './SchedulingAlerts'
 
@@ -40,6 +42,7 @@ const NO_DELTAS = []
 export default function AppointmentFormModal({
   appointment = null,
   initialDateKey,
+  origin = null,
   todayKey,
   staff,
   services,
@@ -50,8 +53,16 @@ export default function AppointmentFormModal({
   onClose,
 }) {
   const isReschedule = Boolean(appointment)
-  const [form, setForm] = useState(() => (isReschedule ? toFormState(appointment) : newFormState(initialDateKey)))
-  const [selectedClient, setSelectedClient] = useState(() => (isReschedule ? appointment.client ?? null : null))
+  const [form, setForm] = useState(() =>
+    isReschedule
+      ? toFormState(appointment)
+      : origin
+        ? newFormStateFromTicket(initialDateKey, origin, services)
+        : newFormState(initialDateKey),
+  )
+  const [selectedClient, setSelectedClient] = useState(() =>
+    isReschedule ? appointment.client ?? null : origin?.client ?? null,
+  )
   const [searchTerm, setSearchTerm] = useState('')
   const [showAllStaff, setShowAllStaff] = useState(false)
   const [errors, setErrors] = useState({})
@@ -175,21 +186,25 @@ export default function AppointmentFormModal({
           </dl>
         ) : (
           <>
-            <ClientPoolPicker
-              searchTerm={searchTerm}
-              onSearchChange={setSearchTerm}
-              search={search}
-              selectedClient={selectedClient}
-              onSelectClient={selectClient}
-              onClearClient={clearClient}
-              pools={context.pools}
-              poolsLoading={context.poolsLoading}
-              poolsError={context.poolsError}
-              poolId={form.pool_id}
-              onChange={handleChange}
-              errors={errors}
-              disabled={saving}
-            />
+            {origin ? (
+              <OriginSummary origin={origin} />
+            ) : (
+              <ClientPoolPicker
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                search={search}
+                selectedClient={selectedClient}
+                onSelectClient={selectClient}
+                onClearClient={clearClient}
+                pools={context.pools}
+                poolsLoading={context.poolsLoading}
+                poolsError={context.poolsError}
+                poolId={form.pool_id}
+                onChange={handleChange}
+                errors={errors}
+                disabled={saving}
+              />
+            )}
             <FormField id="appointment-service" label="Tipo de intervenção" required error={errors.service_id}>
               {(fieldProps) => (
                 <select

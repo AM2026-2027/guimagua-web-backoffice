@@ -14,6 +14,7 @@ import TicketHeader from '../components/TicketHeader'
 import TicketProgress from '../components/TicketProgress'
 import TicketResponsePanel from '../components/TicketResponsePanel'
 import TicketSlaCard from '../components/TicketSlaCard'
+import TicketVisitCard from '../components/TicketVisitCard'
 import { useTicketDetail } from '../hooks/useTicketDetail'
 import { getLoosePhotoPaths, getTicketAnomalies } from '../utils/anomalies'
 import { formatTicketDateTime } from '../utils/labels'
@@ -155,6 +156,8 @@ export default function TicketDetailView({ ticketId, onBack }) {
             }
             now={now}
           />
+
+          <TicketVisitCard ticket={ticket} />
 
           <TicketEquipmentCard equipment={ticket.pool?.equipment} />
 

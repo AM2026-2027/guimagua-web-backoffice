@@ -32,6 +32,21 @@ export function newFormState(dateKey) {
   return { ...EMPTY_APPOINTMENT_FORM, date: dateKey ?? '' }
 }
 
+/**
+ * Agendamento marcado a partir de um pedido (D-20, passo 2): cliente, piscina e `ticket_id` fixos.
+ * Nos pedidos de avaria, sugere o serviço de reparação quando há só um ativo.
+ */
+export function newFormStateFromTicket(dateKey, ticket, services = []) {
+  const repairs = services.filter((service) => service.is_active !== false && service.type === 'repair')
+  return {
+    ...newFormState(dateKey),
+    client_id: ticket.client_id ?? '',
+    pool_id: ticket.pool_id ?? '',
+    service_id: ticket.category === 'breakdown' && repairs.length === 1 ? repairs[0].id : '',
+    ticket_id: ticket.id,
+  }
+}
+
 /** Estado do formulário para reagendar um agendamento existente (data e hora em Lisboa). */
 export function toFormState(appointment) {
   return {
@@ -101,6 +116,8 @@ export function toCreatePayload(form, interval) {
     date: interval.start,
     end_date: interval.end,
     notes: form.notes.trim(),
+    // Só os agendamentos marcados a partir de um pedido levam `ticket_id`.
+    ...(form.ticket_id ? { ticket_id: form.ticket_id } : {}),
   }
 }
 
