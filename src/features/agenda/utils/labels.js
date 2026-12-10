@@ -92,3 +92,14 @@ export function serviceTypeLabel(value) {
   if (value === 'commercial_survey') return 'Vistoria comercial'
   return value || 'Serviço'
 }
+
+const ORIGIN_CATEGORY_LABELS = {
+  breakdown: 'Avaria',
+  quote: 'Orçamento',
+  maintenance: 'Manutenção',
+}
+
+/** Categoria do pedido de origem de um agendamento (`tickets.category`). */
+export function originCategoryLabel(value) {
+  return ORIGIN_CATEGORY_LABELS[value] ?? 'Pedido'
+}

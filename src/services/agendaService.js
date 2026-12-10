@@ -26,11 +26,14 @@ const CLIENTS = 'clients'
 const POOL_READINGS = 'pool_readings'
 const SETTINGS = 'settings'
 const CONSUMABLES = 'consumables'
+const TICKETS = 'tickets'
 const IN_QUERY_MAX = 30
 const CLIENT_SEARCH_LIMIT = 10
 
 /** Erro lançado quando o agendamento já não está `scheduled` (ex.: cancelado noutro separador). */
 export const APPOINTMENT_NOT_SCHEDULED = 'agenda/not-scheduled'
+/** Erro lançado quando o pedido de origem já não existe (ex.: apagado noutra sessão). */
+export const TICKET_NOT_FOUND = 'agenda/ticket-not-found'
 const AGENDA_RANGE_PAGE_SIZE = 500
 export const AGENDA_RANGE_MAX_RESULTS = 2000
 
@@ -221,8 +224,16 @@ async function readExistingConsumables(transaction, deltas) {
  */
 export async function createAppointment(payload, consumableDeltas = []) {
   const appointmentRef = doc(collection(db, APPOINTMENTS))
+  const ticketRef = payload.ticket_id ? doc(db, TICKETS, payload.ticket_id) : null
   await runTransaction(db, async (transaction) => {
+    // Numa transação, todas as leituras vêm antes das escritas.
+    const ticketSnapshot = ticketRef ? await transaction.get(ticketRef) : null
     const consumables = await readExistingConsumables(transaction, consumableDeltas)
+    if (ticketRef && !ticketSnapshot.exists()) {
+      const error = new Error('O pedido de origem já não existe.')
+      error.code = TICKET_NOT_FOUND
+      throw error
+    }
     transaction.set(appointmentRef, {
       ...payload,
       date: Timestamp.fromDate(payload.date),
@@ -242,8 +253,34 @@ export async function createAppointment(payload, consumableDeltas = []) {
         updated_at: serverTimestamp(),
       })
     })
+    if (ticketRef) {
+      // D-20, passo 2: o pedido guarda a visita mais recente marcada a partir dele. Marcar a visita já é
+      // triagem, por isso um pedido pendente passa a "em análise"; o `quote_status` não muda.
+      const ticketUpdate = { appointment_id: appointmentRef.id, updated_at: serverTimestamp() }
+      if (ticketSnapshot.data().status === 'pending') ticketUpdate.status = 'in_analysis'
+      transaction.update(ticketRef, ticketUpdate)
+    }
   })
   return appointmentRef.id
+}
+
+/**
+ * Pedido de origem de um agendamento novo (D-20, passo 2), com o cliente e a piscina que o formulário fixa.
+ * Devolve `null` se o pedido não existir.
+ */
+export async function getTicketForScheduling(ticketId) {
+  const snapshot = await getDoc(doc(db, TICKETS, ticketId))
+  if (!snapshot.exists()) return null
+  const ticket = normalize(snapshot)
+  const [client, pool] = await Promise.all([
+    ticket.client_id ? getDoc(doc(db, CLIENTS, ticket.client_id)) : null,
+    ticket.pool_id ? getDoc(doc(db, POOLS, ticket.pool_id)) : null,
+  ])
+  return {
+    ...ticket,
+    client: client?.exists() ? normalize(client) : null,
+    pool: pool?.exists() ? normalize(pool) : null,
+  }
 }
 
 /**

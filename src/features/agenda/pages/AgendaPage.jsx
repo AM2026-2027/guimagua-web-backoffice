@@ -22,6 +22,7 @@ import MonthToolbar from '../components/MonthToolbar'
 import { useAppointmentActions } from '../hooks/useAppointmentActions'
 import { useAppointmentDetail } from '../hooks/useAppointmentDetail'
 import { useAppointments } from '../hooks/useAppointments'
+import { useTicketScheduling } from '../hooks/useTicketScheduling'
 import { useMonthAppointments } from '../hooks/useMonthAppointments'
 import { useWeekAppointments } from '../hooks/useWeekAppointments'
 import { dateKeyInLisbon, dateKeyOf, formatDateTime, shiftDateKey } from '../utils/date'
@@ -57,6 +58,9 @@ export default function AgendaPage() {
   const [now, setNow] = useState(() => new Date())
   const [dialog, setDialog] = useState(null)
   const [notice, setNotice] = useState('')
+  // D-20, passo 2: `?ticket=<id>` abre o novo agendamento já ligado ao pedido de origem.
+  const originTicketId = searchParams.get('ticket')
+  const origin = useTicketScheduling(originTicketId)
   const dayAgenda = useAppointments(dateKey, {
     enabled: view === 'day' && paramsAreNormalized,
     loadReferences: view === 'day' && paramsAreNormalized,
@@ -176,11 +180,24 @@ export default function AgendaPage() {
     const saved = await actions.create(payload)
     if (saved) {
       setDialog(null)
-      // Abre o dia do novo agendamento: a subscrição desse dia apresenta-o de imediato (US06).
+      // Abre o dia do novo agendamento (e sai do pedido de origem): a subscrição desse dia apresenta-o de
+      // imediato (US06).
       openDay(dateKeyOf(payload.date))
-      setNotice(`Agendamento criado para ${formatDateTime(payload.date)}.`)
+      setNotice(
+        payload.ticket_id
+          ? `Visita marcada para ${formatDateTime(payload.date)} e ligada ao pedido #${payload.ticket_id}.`
+          : `Agendamento criado para ${formatDateTime(payload.date)}.`,
+      )
     }
     return saved
+  }
+
+  /** Fecha o agendamento a partir do pedido: tira `ticket` do endereço e fica na mesma vista. */
+  function closeOrigin() {
+    actions.clearError()
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.delete('ticket')
+    setSearchParams(nextParams, { replace: true })
   }
 
   async function handleReschedule(payload) {
@@ -281,6 +298,17 @@ export default function AgendaPage() {
         todayKey={todayKey}
       />
       <Notice message={notice} onClose={clearNotice} />
+      {originTicketId && (origin.loading || (origin.ticket && dayAgenda.metadataLoading)) && (
+        <LoadingSpinner label="A preparar o agendamento a partir do pedido..." />
+      )}
+      {originTicketId && origin.error && (
+        <div className="space-y-2">
+          <ErrorAlert message={origin.error} onClose={closeOrigin} />
+          <button type="button" onClick={closeOrigin} className={SECONDARY_BUTTON}>
+            Continuar sem o pedido
+          </button>
+        </div>
+      )}
 
       <div
         id="agenda-view-panel"
@@ -462,7 +490,22 @@ export default function AgendaPage() {
       )}
       </div>
 
-      {dialog?.type === 'create' && (
+      {origin.ticket && !dayAgenda.metadataLoading && (
+        <AppointmentFormModal
+          key={origin.ticket.id}
+          origin={origin.ticket}
+          initialDateKey={defaultCreateDateKey}
+          todayKey={todayKey}
+          staff={dayAgenda.staff}
+          services={dayAgenda.services}
+          servicesById={servicesById}
+          onSubmit={handleCreate}
+          error={actions.error}
+          onDismissError={actions.clearError}
+          onClose={closeOrigin}
+        />
+      )}
+      {!origin.ticket && dialog?.type === 'create' && (
         <AppointmentFormModal
           initialDateKey={defaultCreateDateKey}
           todayKey={todayKey}

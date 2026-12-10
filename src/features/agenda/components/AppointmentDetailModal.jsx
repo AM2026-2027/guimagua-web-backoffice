@@ -1,5 +1,6 @@
+import { Link } from 'react-router'
 import Modal from '../../../shared/components/Modal'
-import { DANGER_BUTTON, PRIMARY_BUTTON, SECONDARY_BUTTON } from '../../../shared/components/uiClasses'
+import { DANGER_BUTTON, LINK_BUTTON, PRIMARY_BUTTON, SECONDARY_BUTTON } from '../../../shared/components/uiClasses'
 import { formatDateTime, formatTime } from '../utils/date'
 import { appointmentStatusLabel, serviceTypeLabel, staffRoleLabel } from '../utils/labels'
 import { appointmentInterval } from '../utils/schedule'
@@ -34,6 +35,15 @@ export default function AppointmentDetailModal({ appointment, servicesById, onRe
     ],
     ['Notas', appointment.notes || '—'],
   ]
+  if (appointment.ticket_id) {
+    // D-20, passo 2: agendamento marcado a partir de um pedido.
+    rows.push([
+      'Pedido de origem',
+      <Link key="ticket" to={`/tickets?ticket=${encodeURIComponent(appointment.ticket_id)}`} className={LINK_BUTTON}>
+        Pedido #{appointment.ticket_id}
+      </Link>,
+    ])
+  }
 
   return (
     <Modal title="Detalhe do agendamento" description={`ID ${appointment.id}`} onClose={onClose}>

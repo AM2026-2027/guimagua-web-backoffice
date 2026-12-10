@@ -21,6 +21,7 @@ const TICKETS = 'tickets'
 const CLIENTS = 'clients'
 const POOLS = 'pools'
 const APPOINTMENTS = 'appointments'
+const USERS = 'users'
 const POOL_READINGS = 'pool_readings'
 const SETTINGS = 'settings'
 const ALERT_THRESHOLDS = 'alert_thresholds'
@@ -178,12 +179,13 @@ export async function getTicketDetail(ticketId) {
   if (!snapshot.exists()) return null
 
   const sourceTicket = normalize(snapshot)
-  const [tickets, reading, alertThresholds, appointmentsPage, activePoolCount] = await Promise.all([
+  const [tickets, reading, alertThresholds, appointmentsPage, activePoolCount, visit] = await Promise.all([
     attachReferences([sourceTicket]),
     sourceTicket.pool_id ? getLatestPoolReading(sourceTicket.pool_id) : null,
     getAlertThresholds(),
     listTicketAppointmentsPage(sourceTicket.pool_id),
     countActivePools(sourceTicket.client_id),
+    getTicketVisit(sourceTicket.appointment_id),
   ])
   const [ticket] = tickets
 
@@ -195,7 +197,18 @@ export async function getTicketDetail(ticketId) {
     appointmentsCursor: appointmentsPage.cursor,
     appointmentsHasMore: appointmentsPage.hasMore,
     activePoolCount,
+    visit,
   }
+}
+
+/** Visita mais recente marcada a partir do pedido (`tickets.appointment_id`), com o nome do colaborador. */
+async function getTicketVisit(appointmentId) {
+  if (!appointmentId) return null
+  const snapshot = await getDoc(doc(db, APPOINTMENTS, appointmentId))
+  if (!snapshot.exists()) return null
+  const visit = normalize(snapshot)
+  const tech = visit.tech_id ? await getDoc(doc(db, USERS, visit.tech_id)) : null
+  return { ...visit, techName: tech?.exists() ? tech.data().name ?? null : null }
 }
 
 async function countQueue(constraints = []) {

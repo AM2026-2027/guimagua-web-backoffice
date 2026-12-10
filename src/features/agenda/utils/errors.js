@@ -6,6 +6,7 @@ const FIRESTORE_MESSAGES = {
 }
 
 const SAVE_MESSAGES = {
+  'agenda/ticket-not-found': 'O pedido de origem já não existe. Volte aos pedidos e confirme.',
   'agenda/not-scheduled':
     'Este agendamento já não está no estado "Agendado" (foi cancelado ou iniciado entretanto). Atualize a agenda.',
   'permission-denied': 'Sem permissões para gravar o agendamento. Confirme as regras do Firestore.',

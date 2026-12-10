@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import StatusBadge from '../../../shared/components/StatusBadge'
 import { LINK_BUTTON, PRIMARY_BUTTON, SECONDARY_BUTTON } from '../../../shared/components/uiClasses'
 import { ticketCategoryLabel, ticketPriorityLabel, ticketStatusLabel } from '../utils/labels'
+import { hasActiveVisit, scheduleVisitLabel, scheduleVisitPath } from '../utils/ticketDetail'
 
 export default function TicketHeader({ ticket, onBack, onChangeStatus, onOpenResponse }) {
   const action =
@@ -50,9 +51,12 @@ export default function TicketHeader({ ticket, onBack, onChangeStatus, onOpenRes
               {action.label}
             </button>
           )}
-          <Link to="/agenda" className={SECONDARY_BUTTON}>
-            Agendar Técnico Especialista
-          </Link>
+          {/* D-20, passo 2: com uma visita por fazer, o cartão "Visita marcada" leva à agenda. */}
+          {!hasActiveVisit(ticket) && (
+            <Link to={scheduleVisitPath(ticket.id)} className={SECONDARY_BUTTON}>
+              {scheduleVisitLabel(ticket)}
+            </Link>
+          )}
         </div>
       </div>
     </header>
