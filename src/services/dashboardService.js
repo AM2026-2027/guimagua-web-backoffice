@@ -7,6 +7,7 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -24,6 +25,9 @@ const CONSUMABLES = 'consumables'
 const CLIENTS = 'clients'
 const POOLS = 'pools'
 const USERS = 'users'
+const POOL_TELEMETRY = 'pool_telemetry'
+// Teto de segurança: um documento por piscina (D-22).
+const TELEMETRY_LIMIT = 200
 
 const LISBON_TIMEZONE = 'Europe/Lisbon'
 // O operador `in` do Firestore aceita no máximo 30 valores por consulta.
@@ -117,6 +121,28 @@ async function fetchDocsMapByIds(collectionName, ids) {
     })
   })
   return result
+}
+
+/**
+ * Telemetria de todas as piscinas em tempo real (`pool_telemetry`, D-22): um documento por piscina,
+ * substituído a cada envio. Cada envio conta uma leitura por dashboard aberto. Devolve a função para parar.
+ */
+export function subscribePoolTelemetry(onItems, onError) {
+  return onSnapshot(
+    query(collection(db, POOL_TELEMETRY), limit(TELEMETRY_LIMIT)),
+    (snapshot) => onItems(snapshot.docs.map(normalize)),
+    onError,
+  )
+}
+
+/** Piscinas e respetivos clientes, só os pedidos (lotes de 30), para dar nome às linhas da telemetria. */
+export async function getPoolsWithClients(poolIds) {
+  const poolsById = await fetchDocsMapByIds(POOLS, poolIds)
+  const clientsById = await fetchDocsMapByIds(
+    CLIENTS,
+    Object.values(poolsById).map((pool) => pool.client_id),
+  )
+  return { poolsById, clientsById }
 }
 
 /** Lê os limiares de alerta configurados pelo administrador em `settings/alert_thresholds` (D-11). */
