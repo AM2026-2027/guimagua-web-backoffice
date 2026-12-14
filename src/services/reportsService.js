@@ -18,8 +18,12 @@ const CLIENTS = 'clients'
 const POOLS = 'pools'
 const POOL_READINGS = 'pool_readings'
 const SERVICES = 'services'
+const STOCK_MOVEMENTS = 'stock_movements'
 const USERS = 'users'
+// O operador `in` do Firestore aceita no máximo 30 valores.
 const IN_QUERY_MAX = 30
+
+const MOVEMENTS_PAGE_SIZE = 25
 
 // Mesma app Firebase do Firestore; o Storage vem no pacote `firebase` já instalado (sem dependência nova).
 const storage = getStorage(db.app)
@@ -65,25 +69,33 @@ function periodConstraints(period, field) {
   ]
 }
 
-async function getDocumentsByIds(collectionName, ids) {
-  if (ids.length === 0) return []
+/** Documentos de uma coleção pelo id, em lotes de 30 (clientes, piscinas, consumíveis de uma página). */
+export async function getDocsByIds(collectionName, ids) {
+  const unique = [...new Set(ids.filter(Boolean))]
+  if (unique.length === 0) return []
   const snapshots = await Promise.all(
-    chunksOf(ids).map((chunk) =>
+    chunksOf(unique).map((chunk) =>
       getDocs(query(collection(db, collectionName), where(documentId(), 'in', chunk))),
     ),
   )
   return snapshots.flatMap((snapshot) => snapshot.docs.map(normalize))
 }
 
+/** Técnicos e comerciais (lista pequena, lida uma vez) para os filtros e para mostrar nomes. */
+export async function listStaff() {
+  const snapshot = await getDocs(query(collection(db, USERS), where('role', 'in', ['technician', 'commercial'])))
+  return snapshot.docs.map(normalize)
+}
+
+/** Catálogo de serviços (lista pequena, lida uma vez). */
+export async function listServices() {
+  const snapshot = await getDocs(collection(db, SERVICES))
+  return snapshot.docs.map(normalize)
+}
+
 export async function getReportLookups() {
-  const [servicesSnapshot, usersSnapshot] = await Promise.all([
-    getDocs(collection(db, SERVICES)),
-    getDocs(query(collection(db, USERS), where('role', 'in', ['technician', 'commercial']))),
-  ])
-  return {
-    services: servicesSnapshot.docs.map(normalize),
-    staff: usersSnapshot.docs.map(normalize),
-  }
+  const [services, staff] = await Promise.all([listServices(), listStaff()])
+  return { services, staff }
 }
 
 export async function listReportsPage({
@@ -117,8 +129,8 @@ export async function listReportsPage({
   const appointmentIds = appointments.map((appointment) => appointment.id)
 
   const [clients, pools, readings] = await Promise.all([
-    getDocumentsByIds(CLIENTS, clientIds),
-    getDocumentsByIds(POOLS, poolIds),
+    getDocsByIds(CLIENTS, clientIds),
+    getDocsByIds(POOLS, poolIds),
     appointmentIds.length > 0
       ? Promise.all(
           chunksOf(appointmentIds).map((chunk) =>
@@ -179,4 +191,49 @@ export async function countPoolReadings(period) {
 /** Endereço temporário para mostrar ou descarregar uma fotografia de um agendamento no Storage (D-09). */
 export function getAppointmentPhotoUrl(path) {
   return getDownloadURL(ref(storage, path))
+}
+
+/** Leituras físico-químicas registadas numa intervenção (só quando se abre o detalhe). */
+export async function listReadingsByAppointment(appointmentId) {
+  const snapshot = await getDocs(query(collection(db, POOL_READINGS), where('appointment_id', '==', appointmentId)))
+  return snapshot.docs.map(normalize)
+}
+
+/**
+ * Rota de um colaborador num dia: agendamentos no intervalo [startMs, endMs), por ordem de hora.
+ * Usa o índice composto `tech_id` ↑ + `date` ↑ (o mesmo da agenda da App Guimágua).
+ */
+export async function listTechRoute(techId, startMs, endMs) {
+  const snapshot = await getDocs(
+    query(
+      collection(db, APPOINTMENTS),
+      where('tech_id', '==', techId),
+      where('date', '>=', Timestamp.fromMillis(startMs)),
+      where('date', '<', Timestamp.fromMillis(endMs)),
+      orderBy('date', 'asc'),
+    ),
+  )
+  return snapshot.docs.map(normalize)
+}
+
+/**
+ * Página do registo de movimentos de stock (do inventário), do mais recente para o mais antigo.
+ * Filtros no servidor: tipo ('in' | 'out') e período em ms [startMs, endMs).
+ * O filtro por tipo usa o índice composto `type` ↑ + `created_at` ↓.
+ */
+export async function listStockMovementsPage({ type, startMs, endMs, cursor = null }) {
+  const constraints = []
+  if (type) constraints.push(where('type', '==', type))
+  if (startMs != null) constraints.push(where('created_at', '>=', Timestamp.fromMillis(startMs)))
+  if (endMs != null) constraints.push(where('created_at', '<', Timestamp.fromMillis(endMs)))
+  constraints.push(orderBy('created_at', 'desc'))
+  if (cursor) constraints.push(startAfter(cursor))
+  constraints.push(limit(MOVEMENTS_PAGE_SIZE))
+  const snapshot = await getDocs(query(collection(db, STOCK_MOVEMENTS), ...constraints))
+  const docs = snapshot.docs
+  return {
+    items: docs.map(normalize),
+    cursor: docs.length > 0 ? docs[docs.length - 1] : cursor,
+    hasMore: docs.length === MOVEMENTS_PAGE_SIZE,
+  }
 }
