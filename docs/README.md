@@ -39,6 +39,7 @@ flowchart LR
 | Perceber os dados (coleções, campos, quem escreve) | [`modelo-dados.md`](modelo-dados.md) |
 | Saber porque é que algo é assim | [`decisoes.md`](decisoes.md) |
 | Saber o que foi pedido e o que está feito | [`01-requisitos/`](01-requisitos/README.md) |
+| Perceber como o sistema está construído | [`02-arquitetura/`](02-arquitetura/README.md) |
 | Ver as regras de segurança, índices e custos | [`03-dados/`](03-dados/README.md) |
 | Trabalhar num módulo do backoffice | [`modulos.md`](modulos.md) e o `AGENTS.md` do repositório |
 | Ver os protótipos Figma e as specs originais | [`_arquivo/`](_arquivo/README.md) |
@@ -49,7 +50,7 @@ flowchart LR
 |---|---|---|
 | `00-visao-geral/` | Produto, perfis de utilizador, glossário (PT ↔ campos), estado do projeto, histórico das entregas | Em preparação |
 | [`01-requisitos/`](01-requisitos/README.md) | Cada RF e RNF da 1.ª entrega com o estado final, a evidência (código, PR, testes) e o que mudou por decisão; matriz de rastreabilidade | ✅ |
-| `02-arquitetura/` | C4, arquitetura de cada componente, diagramas de sequência e de estados atualizados | Em preparação |
+| [`02-arquitetura/`](02-arquitetura/README.md) | C4, arquitetura de cada componente, diagramas de sequência e de estados atualizados | ✅ |
 | [`03-dados/`](03-dados/README.md) | Validações, regras do Firestore e do Storage, índices, ficheiros, quotas e custos | ✅ |
 | `04-backoffice/` | Um documento por módulo: ecrãs, comportamento, validações, leituras e escritas, casos-limite | Em preparação |
 | `05-app-cliente/` | Funcionalidades, ecrãs e comportamento offline da App Cliente | Em preparação |
