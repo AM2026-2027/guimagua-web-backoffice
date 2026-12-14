@@ -21,9 +21,9 @@ Segue as regras de `AGENTS.md`, sobretudo as secções 3 (fronteiras), 4 (modelo
 ## 2. Ler a documentação do módulo (só a deste módulo)
 
 Lê, pela ordem indicada em `docs/modulos.md`:
-1. O `README.md` de cada ecrã do módulo em `docs/04-backoffice-web/<pasta-docs>/`, **abrindo as imagens PNG** dos protótipos, e as `outras-versoes/` quando existirem.
-2. `docs/04-backoffice-web/<pasta-docs>/implementacao/README.md` (spec técnica do grupo). Os nomes de coleções desta spec podem estar desatualizados: prevalece `docs/modelo-dados.md`.
-3. Os requisitos RF/RNF e as user stories indicados para o módulo (`docs/01-requisitos/`).
+1. O `README.md` de cada ecrã do módulo em `docs/_arquivo/trello/04-backoffice-web/<pasta-docs>/`, **abrindo as imagens PNG** dos protótipos, e as `outras-versoes/` quando existirem.
+2. `docs/_arquivo/trello/04-backoffice-web/<pasta-docs>/implementacao/README.md` (spec técnica do grupo). Os nomes de coleções desta spec podem estar desatualizados: prevalece `docs/modelo-dados.md`.
+3. Os requisitos RF/RNF e as user stories indicados para o módulo (`docs/_arquivo/trello/01-requisitos/`).
 4. `docs/modelo-dados.md`, as regras de validação do dicionário de dados e `docs/decisoes.md`.
 5. Os diagramas de sequência ou de estados indicados para o módulo, se existirem.
 
