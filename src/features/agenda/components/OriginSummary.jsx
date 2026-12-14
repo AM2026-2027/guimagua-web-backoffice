@@ -1,4 +1,5 @@
 import { originCategoryLabel } from '../utils/labels'
+import { getRepairParts } from '../utils/repairParts'
 
 /**
  * Cliente e piscina de um agendamento marcado a partir de um pedido (D-20, passo 2): vêm do pedido e não se
@@ -6,6 +7,7 @@ import { originCategoryLabel } from '../utils/labels'
  */
 export default function OriginSummary({ origin }) {
   const pool = origin.pool
+  const repairParts = getRepairParts(origin)
   return (
     <div className="space-y-3">
       <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-primary">
@@ -25,6 +27,18 @@ export default function OriginSummary({ origin }) {
           </dd>
         </div>
       </dl>
+      {repairParts.length > 0 && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm">
+          <p className="font-medium text-amber-900">Peças do orçamento aceite (confirme que estão em armazém)</p>
+          <ul className="mt-1 list-inside list-disc text-amber-900">
+            {repairParts.map((part) => (
+              <li key={part.key}>
+                {part.description} × {part.quantity}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   )
 }

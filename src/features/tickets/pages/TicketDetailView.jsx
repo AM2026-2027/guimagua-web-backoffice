@@ -16,8 +16,10 @@ import TicketResponsePanel from '../components/TicketResponsePanel'
 import TicketSlaCard from '../components/TicketSlaCard'
 import TicketVisitCard from '../components/TicketVisitCard'
 import { useTicketDetail } from '../hooks/useTicketDetail'
+import TicketQuoteSection from './TicketQuoteSection'
 import { getLoosePhotoPaths, getTicketAnomalies } from '../utils/anomalies'
 import { formatTicketDateTime } from '../utils/labels'
+import { hasDiagnosis, isQuoteInProgress } from '../utils/quote'
 import { formatSlaCountdown, getSlaRemaining } from '../utils/sla'
 
 export default function TicketDetailView({ ticketId, onBack }) {
@@ -29,6 +31,7 @@ export default function TicketDetailView({ ticketId, onBack }) {
   const [saving, setSaving] = useState(false)
   const [now, setNow] = useState(null)
   const responsePanelRef = useRef(null)
+  const quoteCardRef = useRef(null)
   const closeNotice = useCallback(() => setNotice(''), [])
 
   useEffect(() => {
@@ -37,6 +40,10 @@ export default function TicketDetailView({ ticketId, onBack }) {
     const timer = window.setInterval(updateClock, 60 * 1000)
     return () => window.clearInterval(timer)
   }, [])
+
+  function openQuote() {
+    quoteCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   function openResponsePanel() {
     responsePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -112,6 +119,8 @@ export default function TicketDetailView({ ticketId, onBack }) {
   const remainingMs = now === null ? null : getSlaRemaining(ticket.created_at, now)
   const anomalies = getTicketAnomalies(ticket)
   const loosePhotoPaths = getLoosePhotoPaths(ticket, anomalies)
+  const diagnosed = hasDiagnosis(ticket)
+  const quoteInProgress = isQuoteInProgress(ticket)
   const confirmation =
     confirm?.status === 'responded'
       ? {
@@ -133,10 +142,11 @@ export default function TicketDetailView({ ticketId, onBack }) {
         onBack={onBack}
         onChangeStatus={handleStatusAction}
         onOpenResponse={openResponsePanel}
+        onOpenQuote={openQuote}
       />
 
       <Notice message={notice} onClose={closeNotice} />
-      {detail.actionError && !confirm && ticket.status !== 'in_analysis' && (
+      {detail.actionError && !confirm && !quoteInProgress && ticket.status !== 'in_analysis' && (
         <div className="space-y-2">
           <ErrorAlert message={detail.actionError} onClose={detail.clearActionError} />
           <button type="button" onClick={detail.reload} className={SECONDARY_BUTTON}>
@@ -149,15 +159,31 @@ export default function TicketDetailView({ ticketId, onBack }) {
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.9fr)]">
         <main className="min-w-0 space-y-5">
-          <TicketSlaCard
-            createdAt={ticket.created_at}
-            countdown={
-              now === null ? 'A calcular prazo...' : formatSlaCountdown(remainingMs)
-            }
-            now={now}
-          />
+          {/* O prazo de 24 h é para a triagem; depois do diagnóstico, o orçamento segue o fornecedor e o cliente (D-20). */}
+          {!diagnosed && (
+            <TicketSlaCard
+              createdAt={ticket.created_at}
+              countdown={
+                now === null ? 'A calcular prazo...' : formatSlaCountdown(remainingMs)
+              }
+              now={now}
+            />
+          )}
 
           <TicketVisitCard ticket={ticket} />
+
+          {diagnosed && (
+            <TicketQuoteSection
+              key={`${ticket.id}:${ticket.quote_status ?? ''}`}
+              ticket={ticket}
+              cardRef={quoteCardRef}
+              actionError={detail.actionError}
+              onClearError={detail.clearActionError}
+              onCompletePrices={detail.completeSupplierPrices}
+              onUpdateStage={detail.updateQuoteStage}
+              onNotice={setNotice}
+            />
+          )}
 
           <TicketEquipmentCard equipment={ticket.pool?.equipment} />
 
@@ -180,18 +206,20 @@ export default function TicketDetailView({ ticketId, onBack }) {
             </section>
           )}
 
-          <TicketResponsePanel
-            ticket={ticket}
-            responseMessage={responseMessage}
-            formError={formError}
-            actionError={confirm ? '' : detail.actionError}
-            saving={saving}
-            onChange={handleResponseChange}
-            onSubmit={handleResponseSubmit}
-            onDismissError={detail.clearActionError}
-            onRetry={detail.reload}
-            responseFormRef={responsePanelRef}
-          />
+          {!quoteInProgress && (
+            <TicketResponsePanel
+              ticket={ticket}
+              responseMessage={responseMessage}
+              formError={formError}
+              actionError={confirm ? '' : detail.actionError}
+              saving={saving}
+              onChange={handleResponseChange}
+              onSubmit={handleResponseSubmit}
+              onDismissError={detail.clearActionError}
+              onRetry={detail.reload}
+              responseFormRef={responsePanelRef}
+            />
+          )}
         </main>
 
         <aside className="min-w-0 space-y-5" aria-label="Informação do cliente e da piscina">

@@ -1,4 +1,5 @@
 import { toDate } from './labels'
+import { hasDiagnosis, quoteStatusOf } from './quote'
 
 const READING_METRICS = [
   {
@@ -79,8 +80,26 @@ export function isAwaitingDiagnosis(ticket) {
   )
 }
 
-/** Texto do botão que abre a agenda ligada ao pedido (D-20, passo 2). */
+// Depois do diagnóstico, a reparação só se marca com o pagamento registado (D-20, passos 7 e 8).
+const REPAIR_STATUSES = ['paid', 'repair_scheduled']
+
+function isRepairStage(ticket) {
+  return REPAIR_STATUSES.includes(quoteStatusOf(ticket))
+}
+
+/**
+ * O botão do cabeçalho pode abrir a agenda: não há visita por fazer e, numa avaria já diagnosticada,
+ * o orçamento já está pago (ou a reparação foi marcada e é preciso marcar outra).
+ */
+export function canScheduleVisit(ticket) {
+  if (hasActiveVisit(ticket)) return false
+  if (ticket?.category !== 'breakdown' || !hasDiagnosis(ticket)) return true
+  return isRepairStage(ticket)
+}
+
+/** Texto do botão que abre a agenda ligada ao pedido (D-20, passos 2 e 8). */
 export function scheduleVisitLabel(ticket) {
+  if (ticket?.category === 'breakdown' && isRepairStage(ticket)) return 'Marcar reparação'
   return isAwaitingDiagnosis(ticket) ? 'Marcar visita de diagnóstico' : 'Agendar visita'
 }
 

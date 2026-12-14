@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
+  completeSupplierPrices as completeSupplierPricesDocument,
   getTicketDetail,
   listTicketAppointmentsPage,
+  updateQuoteStage as updateQuoteStageDocument,
   updateTicketStatus as updateTicketStatusDocument,
 } from '../../../services/ticketsService'
 import { getTicketsErrorMessage } from '../utils/errors'
@@ -83,10 +85,11 @@ export function useTicketDetail(ticketId) {
     }
   }
 
-  async function updateStatus(status, responseMessage = '') {
+  // Grava uma alteração e junta o pedido atualizado ao detalhe já carregado (sem voltar a ler o resto).
+  async function applyUpdate(save, fallbackMessage) {
     setActionError('')
     try {
-      const updated = await updateTicketStatusDocument(ticketId, status, responseMessage)
+      const updated = await save()
       if (!updated) throw new Error('Pedido não encontrado.')
       setDetail((previous) => ({
         ...previous,
@@ -96,9 +99,32 @@ export function useTicketDetail(ticketId) {
       return true
     } catch (error) {
       console.error(error)
-      setActionError(getTicketsErrorMessage(error, 'Não foi possível atualizar o pedido.'))
+      setActionError(getTicketsErrorMessage(error, fallbackMessage))
       return false
     }
+  }
+
+  function updateStatus(status, responseMessage = '') {
+    return applyUpdate(
+      () => updateTicketStatusDocument(ticketId, status, responseMessage),
+      'Não foi possível atualizar o pedido.',
+    )
+  }
+
+  /** D-20, passo 4: preços do fornecedor e previsão de entrega. */
+  function completeSupplierPrices(payload) {
+    return applyUpdate(
+      () => completeSupplierPricesDocument(ticketId, payload),
+      'Não foi possível guardar os preços do fornecedor.',
+    )
+  }
+
+  /** D-20, passos 5 a 7: enviado, aceite ou recusado, e pago. */
+  function updateQuoteStage(stage, options) {
+    return applyUpdate(
+      () => updateQuoteStageDocument(ticketId, stage, options),
+      'Não foi possível atualizar o orçamento.',
+    )
   }
 
   const loading = Boolean(ticketId) && detail.key !== key
@@ -114,5 +140,7 @@ export function useTicketDetail(ticketId) {
     loadingMoreAppointments,
     loadMoreAppointments,
     updateStatus,
+    completeSupplierPrices,
+    updateQuoteStage,
   }
 }
