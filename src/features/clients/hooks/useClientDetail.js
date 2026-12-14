@@ -6,7 +6,7 @@ import {
   setPoolActive as setPoolActiveDoc,
   updatePool as updatePoolDoc,
 } from '../../../services/clientsService'
-import { persistClientActive, persistClientUpdate } from './clientActions'
+import { persistAppAccountMove, persistClientActive, persistClientUpdate } from './clientActions'
 import { getClientsErrorMessage } from '../utils/errors'
 
 const EMPTY_DETAIL = { key: null, client: null, pools: [], error: '' }
@@ -79,6 +79,17 @@ export function useClientDetail(clientId, { onClientSaved, onPoolSaved, onCounts
     }, 'Não foi possível alterar o estado do cliente.')
   }
 
+  /** Liga a esta ficha a conta da App que estava na ficha duplicada (que fica inativa). */
+  function moveAppAccount(duplicate) {
+    return run(async () => {
+      const { target, duplicate: previous } = await persistAppAccountMove(detail.client, duplicate)
+      setDetail((prev) => ({ ...prev, client: target }))
+      onClientSaved?.(target)
+      onClientSaved?.(previous)
+      if (duplicate.is_active !== false) onCountsChange?.({ clients: -1, inactiveClients: 1 })
+    }, 'Não foi possível passar a conta da App para esta ficha.')
+  }
+
   /** `onCreated(pool)` permite à página selecionar a piscina nova. */
   function createPool(payload, onCreated) {
     return run(async () => {
@@ -121,6 +132,7 @@ export function useClientDetail(clientId, { onClientSaved, onPoolSaved, onCounts
     clearActionError: () => setActionError(''),
     updateClient,
     setClientActive,
+    moveAppAccount,
     createPool,
     updatePool,
     setPoolActive,

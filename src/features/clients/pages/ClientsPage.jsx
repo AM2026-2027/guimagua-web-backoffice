@@ -11,6 +11,7 @@ import ClientsToolbar from '../components/ClientsToolbar'
 import ConfirmDialog from '../../../shared/components/ConfirmDialog'
 import Notice from '../../../shared/components/Notice'
 import { CARD_CLASS, PRIMARY_BUTTON, SECONDARY_BUTTON } from '../../../shared/components/uiClasses'
+import { duplicateSignature } from '../utils/duplicates'
 import { sortClients } from '../utils/sort'
 
 /**
@@ -35,6 +36,8 @@ export default function ClientsPage() {
   // { client: null } = novo cliente; { client } = editar.
   const [formTarget, setFormTarget] = useState(null)
   const [confirmTarget, setConfirmTarget] = useState(null)
+  // Aviso de fichas com o mesmo telefone ou NIF ao criar: { signature, items }.
+  const [duplicateWarning, setDuplicateWarning] = useState(null)
 
   if (clientId) {
     return (
@@ -45,6 +48,7 @@ export default function ClientsPage() {
         onNotice={setNotice}
         onClearNotice={clearNotice}
         onBack={() => setSearchParams({})}
+        onOpenClient={(id) => setSearchParams({ client: id })}
         onClientSaved={list.upsertClient}
         onPoolSaved={list.upsertPool}
         onCountsChange={list.adjustCounts}
@@ -57,11 +61,24 @@ export default function ClientsPage() {
 
   function openForm(target) {
     list.clearActionError()
+    setDuplicateWarning(null)
     setFormTarget(target)
   }
 
   async function handleSubmit(payload) {
     const editing = formTarget?.client
+    // Novo cliente com o telefone ou o NIF de outra ficha: avisa e pede um segundo clique. Se o
+    // administrador mudar o telefone ou o NIF, volta a verificar.
+    if (!editing) {
+      const signature = duplicateSignature(payload)
+      if (duplicateWarning?.signature !== signature) {
+        const items = await list.findDuplicates(payload)
+        if (items.length > 0) {
+          setDuplicateWarning({ signature, items })
+          return false
+        }
+      }
+    }
     const ok = editing ? await list.updateClient(editing, payload) : await list.createClient(payload)
     if (ok) {
       setFormTarget(null)
@@ -170,6 +187,7 @@ export default function ClientsPage() {
           client={formTarget.client}
           serverError={list.actionError}
           onDismissError={list.clearActionError}
+          duplicates={duplicateWarning?.items}
           onSubmit={handleSubmit}
           onClose={() => setFormTarget(null)}
         />
