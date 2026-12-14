@@ -16,5 +16,5 @@ Desenhar a interface para alterar a descrição, preço, quantidade de um consum
 
 ## Anexos
 
-![image.png](modal-editor-artigo.png)
+![image.png](../../../../../04-backoffice/prototipos/inventory/modal-editor-artigo.png)
 _modal-editor-artigo.png — original: image.png_

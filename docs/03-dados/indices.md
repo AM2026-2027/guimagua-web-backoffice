@@ -23,9 +23,11 @@ O Firestore cria sozinho um índice por campo. Chega para consultas só com igua
 | 13 | `tickets` | `category` ↑, `status` ↑, `created_at` ↑ | Backoffice | Fila de triagem filtrada por categoria |
 | 14 | `tickets` | `status` ↑, `responded_at` ↓ | Backoffice | Pedidos respondidos recentemente |
 | 15 | `clients` | `is_active` ↑, `created_at` ↓ | Backoffice | Lista de clientes filtrada por estado |
+| 16 | `stock_movements` | `type` ↑, `created_at` ↓ | Backoffice | Movimentos de stock filtrados por tipo, nos Relatórios (`reportsService.js`, BO #122) |
 
 Notas:
 - Os índices 1, 2, 3 e 11 foram pedidos nos PR das apps; os do backoffice foram sendo criados pelo link do erro durante o desenvolvimento. Antes do teste final, confirmar na consola que existem todos.
+- O índice 16 é novo (P-07, 14/12/2026) e ainda tem de ser criado na consola. A rota do dia nos Relatórios usa o índice 1; o detalhe da intervenção (`pool_readings` por `appointment_id`) e os movimentos sem filtro de tipo só usam índices simples.
 - A contagem de relatórios "com PDF" (`report_pdf_path != null`) pode pedir mais um índice; com a D-24 essa contagem é sempre 0 (pendente P-03), e o índice só deve ser criado se o erro aparecer.
 
 ## Consultas que, de propósito, não precisam de índice composto

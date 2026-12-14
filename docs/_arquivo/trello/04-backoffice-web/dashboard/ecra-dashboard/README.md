@@ -14,5 +14,5 @@ Desenhar a vista central com KPIs (Técnicos no terreno, Tickets pendentes), pon
 
 ## Anexos
 
-![image.png](ecra-dashboard.png)
+![image.png](../../../../../04-backoffice/prototipos/dashboard/ecra-dashboard.png)
 _ecra-dashboard.png — original: image.png_

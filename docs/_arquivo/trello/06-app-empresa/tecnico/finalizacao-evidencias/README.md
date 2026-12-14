@@ -14,5 +14,5 @@ A vista final onde o técnico tira as fotografias "Antes/Depois", assina (se nec
 
 ## Anexos
 
-![Técnico__Ecrã_de__Finalização_e_Evidências_-_CM.png](finalizacao-evidencias.png)
+![Técnico__Ecrã_de__Finalização_e_Evidências_-_CM.png](../../../../../06-app-guimagua/prototipos/tecnico/finalizacao-evidencias.png)
 _finalizacao-evidencias.png — original: Técnico__Ecrã_de__Finalização_e_Evidências_-_CM.png_

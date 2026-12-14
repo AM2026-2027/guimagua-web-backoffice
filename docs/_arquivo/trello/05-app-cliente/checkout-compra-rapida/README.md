@@ -88,8 +88,8 @@ sequenceDiagram
 
 - [fluxo-de-interacao-e-passos-do-modal-de-checkout.md](fluxo-de-interacao-e-passos-do-modal-de-checkout.md) — versão em texto de [fluxo-de-interacao-e-passos-do-modal-de-checkout.docx](fluxo-de-interacao-e-passos-do-modal-de-checkout.docx)
 
-![Captura_de_ecrã_2026-10-26,_às_16.37.55.png](checkout-compra-rapida-01.png)
+![Captura_de_ecrã_2026-10-26,_às_16.37.55.png](../../../../05-app-cliente/prototipos/checkout-compra-rapida-01.png)
 _checkout-compra-rapida-01.png — original: Captura_de_ecrã_2026-10-26,_às_16.37.55.png_
 
-![Captura_de_ecrã_2026-10-27,_às_12.40.13.png](checkout-compra-rapida-02.png)
+![Captura_de_ecrã_2026-10-27,_às_12.40.13.png](../../../../05-app-cliente/prototipos/checkout-compra-rapida-02.png)
 _checkout-compra-rapida-02.png — original: Captura_de_ecrã_2026-10-27,_às_12.40.13.png_

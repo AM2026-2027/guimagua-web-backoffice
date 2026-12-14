@@ -21,11 +21,11 @@ Segue as regras de `AGENTS.md`, sobretudo as secções 3 (fronteiras), 4 (modelo
 ## 2. Ler a documentação do módulo (só a deste módulo)
 
 Lê, pela ordem indicada em `docs/modulos.md`:
-1. O `README.md` de cada ecrã do módulo em `docs/_arquivo/trello/04-backoffice-web/<pasta-docs>/`, **abrindo as imagens PNG** dos protótipos, e as `outras-versoes/` quando existirem.
-2. `docs/_arquivo/trello/04-backoffice-web/<pasta-docs>/implementacao/README.md` (spec técnica do grupo). Os nomes de coleções desta spec podem estar desatualizados: prevalece `docs/modelo-dados.md`.
-3. Os requisitos RF/RNF e as user stories indicados para o módulo (`docs/_arquivo/trello/01-requisitos/`).
-4. `docs/modelo-dados.md`, as regras de validação do dicionário de dados e `docs/decisoes.md`.
-5. Os diagramas de sequência ou de estados indicados para o módulo, se existirem.
+1. O documento do módulo em `docs/04-backoffice/` (o que já está feito, as regras e as consultas) e os protótipos em `docs/04-backoffice/prototipos/<modulo>/`, **abrindo as imagens PNG**.
+2. A spec original do card, se for preciso: `docs/_arquivo/trello/04-backoffice-web/<pasta-docs>/implementacao/README.md`. Os nomes de coleções desta spec podem estar desatualizados: prevalece `docs/modelo-dados.md`.
+3. Os requisitos RF/RNF e as user stories indicados para o módulo, em `docs/01-requisitos/requisitos.md` e `docs/01-requisitos/rastreabilidade.md`.
+4. `docs/modelo-dados.md`, `docs/03-dados/validacoes.md` e as decisões indicadas em `docs/decisoes.md`.
+5. Os diagramas de sequência e de estados do módulo em `docs/02-arquitetura/`, se existirem.
 
 ## 3. Inspecionar o código
 
