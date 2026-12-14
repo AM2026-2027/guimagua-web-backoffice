@@ -20,5 +20,5 @@ Ecrã ou _bottom sheet_ (modal de fundo) para o técnico pesquisar no catálogo 
 
 ## Anexos
 
-![image.png](registo-consumiveis.png)
+![image.png](../../../../../06-app-guimagua/prototipos/tecnico/registo-consumiveis.png)
 _registo-consumiveis.png — original: image.png_

@@ -23,6 +23,7 @@ O Firestore cria sozinho um índice por campo. Chega para consultas só com igua
 | 13 | `tickets` | `category` ↑, `status` ↑, `created_at` ↑ | Backoffice | Fila de triagem filtrada por categoria |
 | 14 | `tickets` | `status` ↑, `responded_at` ↓ | Backoffice | Pedidos respondidos recentemente |
 | 15 | `clients` | `is_active` ↑, `created_at` ↓ | Backoffice | Lista de clientes filtrada por estado |
+| 16 | `stock_movements` | `type` ↑, `created_at` ↓ | Backoffice | Relatórios › Movimentos de stock com o filtro "Só entradas" ou "Só saídas" (PR #122). **Por criar na consola** |
 
 Notas:
 - Os índices 1, 2, 3 e 11 foram pedidos nos PR das apps; os do backoffice foram sendo criados pelo link do erro durante o desenvolvimento. Antes do teste final, confirmar na consola que existem todos.

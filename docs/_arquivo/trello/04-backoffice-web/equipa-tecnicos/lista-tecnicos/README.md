@@ -20,5 +20,5 @@ Desenhar a tabela/grelha com os dados da equipa, as viaturas atribuídas e botã
 
 ## Anexos
 
-![image.png](lista-tecnicos.png)
+![image.png](../../../../../04-backoffice/prototipos/team/lista-tecnicos.png)
 _lista-tecnicos.png — original: image.png_

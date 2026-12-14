@@ -14,5 +14,5 @@ Desenhar as tabelas de gestão do catálogo de consumíveis/acessórios e a defi
 
 ## Anexos
 
-![Captura_de_ecrã_2026-10-09,_às_12.01.53.png](servicos-e-consumiveis.png)
+![Captura_de_ecrã_2026-10-09,_às_12.01.53.png](../../../../../04-backoffice/prototipos/00-iniciais/servicos-e-consumiveis.png)
 _servicos-e-consumiveis.png — original: Captura_de_ecrã_2026-10-09,_às_12.01.53.png_

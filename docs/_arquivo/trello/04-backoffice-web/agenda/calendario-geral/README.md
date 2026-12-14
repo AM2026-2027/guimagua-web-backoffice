@@ -14,5 +14,5 @@ Desenhar a vista em grelha (mensal ou semanal) com indicadores visuais do volume
 
 ## Anexos
 
-![image.png](calendario-geral.png)
+![image.png](../../../../../04-backoffice/prototipos/agenda/calendario-geral.png)
 _calendario-geral.png — original: image.png_

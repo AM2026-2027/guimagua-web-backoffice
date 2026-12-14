@@ -20,5 +20,5 @@ Ecrã com a lista vertical cronológica das visitas que o técnico tem para hoje
 
 ## Anexos
 
-![image.png](agenda-do-dia.png)
+![image.png](../../../../../06-app-guimagua/prototipos/tecnico/agenda-do-dia.png)
 _agenda-do-dia.png — original: image.png_

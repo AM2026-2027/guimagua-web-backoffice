@@ -14,5 +14,5 @@ Desenhar o catálogo de tipos de intervenção com opções de ativar/inativar e
 
 ## Anexos
 
-![image.png](lista-servicos.png)
+![image.png](../../../../../04-backoffice/prototipos/services-catalog/lista-servicos.png)
 _lista-servicos.png — original: image.png_

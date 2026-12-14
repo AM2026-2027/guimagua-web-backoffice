@@ -20,5 +20,5 @@ Desenhar a vista técnica com listagem de dimensões, equipamentos instalados e 
 
 ## Anexos
 
-![image.png](detalhe-piscina.png)
+![image.png](../../../../../04-backoffice/prototipos/clients/detalhe-piscina.png)
 _detalhe-piscina.png — original: image.png_

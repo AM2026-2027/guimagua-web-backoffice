@@ -101,12 +101,12 @@ sequenceDiagram
     Tec->>AG: checklist, leituras, notas, produtos
     AG->>FS: get pool_telemetry/{pool}
     AG-->>Tec: avisa se a leitura difere do sensor (D-22)
-    Tec->>AG: fotografias Antes/Depois/extra e assinatura
+    Tec->>AG: fotografias Antes/Depois/extra e assinatura (se o cliente estiver presente)
     AG->>AG: comprime (≤ 1,5 MB) e grava o GPS no EXIF
     AG->>ST: put appointments/{id}/photos/*.jpg, signature.png
     AG->>FS: update appointments/{id} photo_paths, signature_path
     Tec->>AG: Concluir
-    AG->>AG: ClosureRules (em curso, leituras válidas, Antes/Depois, assinatura)
+    AG->>AG: ClosureRules (em curso, leituras válidas, Antes/Depois, assinatura se o cliente estiver presente)
     AG->>FS: WriteBatch
     Note over AG,FS: appointments/{id}: completed, readings, checklist, consumables_used (nome, unidade, preço)<br/>pool_readings/{novo}<br/>consumables/{id}: stock −q, projected_stock acerto (increment)<br/>stock_movements/{novo} por produto
     FS-->>BO: relatórios, stock, dashboard
@@ -191,7 +191,7 @@ sequenceDiagram
     AG->>FS: update appointments/{id} photo_paths, survey.simulations_generated (increment)
     Com->>AG: Concluir vistoria
     AG->>FS: update status: completed
-    FS-->>BO: a visita concluída aparece na lista dos Relatórios (o detalhe com as imagens não está ligado, P-07)
+    FS-->>BO: Relatórios › Ver detalhe mostra a vistoria com as duas imagens
 ```
 
 ## 8. Relatório e PDF na App Cliente (D-23, D-24)
