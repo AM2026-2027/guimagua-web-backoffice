@@ -137,7 +137,7 @@ Abreviaturas: **BO** Backoffice Web · **AG** App Guimágua · **AC** App Client
 **Substituído (D-09, D-24):** não há Google Drive nem PDF guardado.
 - A App Cliente gera o PDF no telemóvel a partir dos dados da visita (RF-CLI03). **Funciona.**
 - O backoffice abre o relatório da intervenção numa janela própria e usa a impressão do browser ("Imprimir / Guardar PDF", no detalhe dos Relatórios, RF-WEB07). Imprime da mesma forma o orçamento técnico e a agenda do dia.
-- `appointments.report_pdf_path` fica sempre `null` (pendente P-03: as indicações "PDF disponível" do backoffice ficam desatualizadas).
+- `appointments.report_pdf_path` fica sempre `null`; o backoffice já não mostra indicações de PDF (P-03, resolvida).
 
 **Evidência:** AC `PdfReportExporter` · AC #14; BO `printReport.js`, `InterventionDetail.jsx` · BO #55, #122.
 
@@ -294,7 +294,7 @@ Um só Firebase Auth para as três aplicações. O perfil vem de `users/{uid}.ro
 > Regras rígidas que impeçam um cliente de ler os dados de outro, ou um técnico de alterar preços; ficheiros protegidos pela Service Account do Drive.
 
 Regras do Firestore por perfil e por dono (o cliente só vê a própria ficha, piscinas, visitas, leituras e pedidos; o técnico só mexe no stock dos artigos, não nos preços) e regras do Storage no lugar da Service Account (D-09). Publicadas pelo product owner (D-13). Explicação em [`../03-dados/regras-firestore.md`](../03-dados/regras-firestore.md).
-**Limitações:** pendentes P-01 (visitas: técnicos e comerciais alteram todas) e P-05 (comercial lê orçamentos técnicos).
+**Limitações:** a P-01 (cada técnico ou comercial só altera as suas visitas) e a P-05 (o comercial sem acesso aos pedidos) estão na cópia das regras e testadas no emulador, mas falta publicá-las.
 
 ### RNF-GLB03 · Tolerância a Falhas e UX ✅
 

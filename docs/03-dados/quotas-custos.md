@@ -59,4 +59,4 @@ Com 20 piscinas, 3 colaboradores, cerca de 10 visitas por dia e um dashboard abe
 
 - Consola do Firebase → Firestore → **Utilização**: leituras, escritas e eliminações por dia.
 - Consola da Google Cloud → **Faturação**: orçamento e alertas (obrigatórios para o AI Logic, D-21).
-- Antes do fim do período de teste do Blaze, confirmar a data e manter a conta de faturação ativa (pendente P-04).
+- O período de teste do Blaze acaba por volta de 22/02/2027 (70 dias a partir de 14/12/2026). Se a apresentação for depois dessa data, passar a conta de faturação a paga antes, ou o Storage e o AI Logic deixam de funcionar (P-04).
