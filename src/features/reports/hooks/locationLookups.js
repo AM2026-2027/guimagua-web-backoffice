@@ -14,9 +14,3 @@ export async function fetchMissingLocations(appointments, known) {
   const clients = await getDocsByIds('clients', clientIds)
   return { pools, clients }
 }
-
-/** Junta documentos novos a um Map existente, sem o alterar (atualização imutável). */
-export function mergeIntoMap(map, docs) {
-  if (docs.length === 0) return map
-  return new Map([...map, ...docs.map((doc) => [doc.id, doc])])
-}

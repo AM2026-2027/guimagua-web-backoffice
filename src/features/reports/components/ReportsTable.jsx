@@ -1,5 +1,5 @@
 import StatusBadge from '../../../shared/components/StatusBadge'
-import { CARD_CLASS } from '../../../shared/components/uiClasses'
+import { CARD_CLASS, LINK_BUTTON } from '../../../shared/components/uiClasses'
 import { formatReportDateTime } from '../utils/dateRange'
 import {
   appointmentStatusLabel,
@@ -28,7 +28,8 @@ function ReadingChip({ field, label, value, unit = '' }) {
   )
 }
 
-export default function ReportsTable({ reports }) {
+/** Tabela apresentacional da lista de Relatórios; `onOpenDetail(report)` abre o detalhe da intervenção. */
+export default function ReportsTable({ reports, onOpenDetail }) {
   return (
     <div className={`${CARD_CLASS} overflow-x-auto`}>
       <table className="min-w-full divide-y divide-slate-200 text-sm">
@@ -42,6 +43,9 @@ export default function ReportsTable({ reports }) {
             <th scope="col" className="px-4 py-3">Tipo de intervenção</th>
             <th scope="col" className="px-4 py-3">Parâmetros registados</th>
             <th scope="col" className="px-4 py-3">Estado</th>
+            <th scope="col" className="px-4 py-3">
+              <span className="sr-only">Ações</span>
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -115,6 +119,16 @@ export default function ReportsTable({ reports }) {
                     activeLabel={appointmentStatusLabel(report.status)}
                     inactiveLabel={appointmentStatusLabel(report.status)}
                   />
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => onOpenDetail(report)}
+                    className={LINK_BUTTON}
+                    aria-label={`Ver detalhe da intervenção de ${formatReportDateTime(report.date)}, ${clientName}`}
+                  >
+                    Ver detalhe
+                  </button>
                 </td>
               </tr>
             )
