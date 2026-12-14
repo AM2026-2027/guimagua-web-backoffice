@@ -19,7 +19,7 @@ const ROUTE_CSV_COLUMNS = [
   { header: 'Estado', value: (row) => appointmentStatusLabel(row.status) },
 ]
 
-/** Separador "Rotas da equipa" (RF-WEB07): visitas de um técnico num dia, por ordem de hora. */
+/** Separador "Rotas da equipa" (RF-WEB07): visitas de um colaborador (técnico ou comercial) num dia, por ordem de hora. */
 export default function RoutesPanel({ reference }) {
   const [techId, setTechId] = useState('')
   const [day, setDay] = useState('')
@@ -31,7 +31,7 @@ export default function RoutesPanel({ reference }) {
       <div className={`${CARD_CLASS} flex flex-col gap-3 p-4 lg:flex-row lg:items-end`}>
         <div className="lg:w-64">
           <label htmlFor="routes-tech" className="text-sm font-medium text-slate-700">
-            Técnico
+            Colaborador
           </label>
           <select id="routes-tech" value={techId} onChange={(event) => setTechId(event.target.value)} className={INPUT_CLASS}>
             <option value="">— Escolha —</option>
@@ -60,18 +60,18 @@ export default function RoutesPanel({ reference }) {
           </button>
         </div>
         <div className="lg:ml-auto">
-          <ExportCsvButton rows={route.visits} columns={ROUTE_CSV_COLUMNS} fileName={csvFileName(`rota-${(techName ?? 'tecnico').toLowerCase().replace(/\s+/g, '-')}`, day)} />
+          <ExportCsvButton rows={route.visits} columns={ROUTE_CSV_COLUMNS} fileName={csvFileName(`rota-${(techName ?? 'colaborador').toLowerCase().replace(/\s+/g, '-')}`, day)} />
         </div>
       </div>
 
       {!route.selected ? (
-        <div className={`${CARD_CLASS} p-8 text-center text-sm text-slate-500`}>Escolha um técnico e um dia para ver a rota.</div>
+        <div className={`${CARD_CLASS} p-8 text-center text-sm text-slate-500`}>Escolha um colaborador e um dia para ver a rota.</div>
       ) : route.loading ? (
         <LoadingSpinner label="A carregar rota..." />
       ) : route.error ? (
         <ErrorAlert message={route.error} />
       ) : route.visits.length === 0 ? (
-        <div className={`${CARD_CLASS} p-8 text-center text-sm text-slate-500`}>{techName ?? 'Este técnico'} não tem visitas neste dia.</div>
+        <div className={`${CARD_CLASS} p-8 text-center text-sm text-slate-500`}>{techName ?? 'Este colaborador'} não tem visitas neste dia.</div>
       ) : (
         <RouteDayView visits={route.visits} />
       )}

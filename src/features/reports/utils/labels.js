@@ -4,11 +4,31 @@ export const REPORT_TYPE_OPTIONS = [
   { value: 'commercial_survey', label: 'Vistoria comercial' },
 ]
 
-export const APPOINTMENT_STATUS_LABELS = {
-  scheduled: 'Agendado',
-  in_progress: 'Em curso',
-  completed: 'Concluído',
-  cancelled: 'Cancelado',
+// Separadores do módulo (o ativo vive em `?tab=` no endereço).
+export const REPORT_TABS = [
+  { value: 'interventions', label: 'Intervenções' },
+  { value: 'routes', label: 'Rotas da equipa' },
+  { value: 'stock', label: 'Movimentos de stock' },
+]
+
+// Rótulos PT-PT e cores dos estados guardados em minúsculas snake_case (D-07).
+export const APPOINTMENT_STATUS = {
+  scheduled: { label: 'Agendado', className: 'bg-sky-50 text-primary ring-sky-200' },
+  in_progress: { label: 'Em curso', className: 'bg-amber-50 text-amber-800 ring-amber-200' },
+  completed: { label: 'Concluído', className: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+  cancelled: { label: 'Cancelado', className: 'bg-slate-100 text-slate-600 ring-slate-200' },
+}
+
+export const MOVEMENT_TYPES = [
+  { value: '', label: 'Entradas e saídas' },
+  { value: 'in', label: 'Só entradas' },
+  { value: 'out', label: 'Só saídas' },
+]
+
+const MOVEMENT_SOURCES = {
+  initial_stock: 'Stock inicial',
+  manual_adjustment: 'Ajuste no backoffice',
+  appointment: 'Intervenção',
 }
 
 const TYPE_LABELS = Object.fromEntries(REPORT_TYPE_OPTIONS.map((option) => [option.value, option.label]))
@@ -23,7 +43,31 @@ export function poolTreatmentLabel(value) {
 }
 
 export function appointmentStatusLabel(value) {
-  return value ? APPOINTMENT_STATUS_LABELS[value] ?? value : '—'
+  return value ? APPOINTMENT_STATUS[value]?.label ?? value : '—'
+}
+
+export function movementTypeLabel(type) {
+  if (type === 'in') return 'Entrada'
+  if (type === 'out') return 'Saída'
+  return type ?? '—'
+}
+
+export function movementSourceLabel(source) {
+  return MOVEMENT_SOURCES[source] ?? source ?? '—'
+}
+
+const DECIMAL = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 })
+
+/** Número em PT-PT com unidade opcional; valores em falta ou não numéricos mostram "—". */
+export function formatNumber(value, unit) {
+  const number = Number(value)
+  if (value === null || value === undefined || value === '' || !Number.isFinite(number)) return '—'
+  return `${DECIMAL.format(number)}${unit ? ` ${unit}` : ''}`
+}
+
+/** Minúsculas e sem acentos, para a pesquisa local nas páginas carregadas. */
+export function normalizeText(value = '') {
+  return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 }
 
 export function technicianInitials(name = '') {

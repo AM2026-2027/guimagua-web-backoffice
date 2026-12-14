@@ -1,129 +1,123 @@
-import { useState } from 'react'
-import LoadingSpinner from '../../../shared/components/LoadingSpinner'
+import { useCallback, useState } from 'react'
 import ErrorAlert from '../../../shared/components/ErrorAlert'
-import { CARD_CLASS, INPUT_CLASS, SECONDARY_BUTTON } from '../../../shared/components/uiClasses'
-import { useInterventionsHistory } from '../hooks/useInterventionsHistory'
+import LoadingSpinner from '../../../shared/components/LoadingSpinner'
+import Notice from '../../../shared/components/Notice'
+import { CARD_CLASS, SECONDARY_BUTTON } from '../../../shared/components/uiClasses'
 import { useInterventionDetail } from '../hooks/useInterventionDetail'
-import ExportCsvButton from '../components/ExportCsvButton'
+import { useReports } from '../hooks/useReports'
 import InterventionDetail from '../components/InterventionDetail'
-import InterventionsTable from '../components/InterventionsTable'
-import PeriodFields from '../components/PeriodFields'
-import { csvFileName } from '../utils/csv'
-import { rangeFromInputs, shiftInputDate, todayInput } from '../utils/dates'
-import { INTERVENTION_CSV_COLUMNS, matchesIntervention } from '../utils/interventions'
+import ReportsArchiveNotice from '../components/ReportsArchiveNotice'
+import ReportsPagination from '../components/ReportsPagination'
+import ReportsPeriodBar from '../components/ReportsPeriodBar'
+import ReportsStats from '../components/ReportsStats'
+import ReportsTable from '../components/ReportsTable'
+import ReportsToolbar from '../components/ReportsToolbar'
+import { formatReportDateTime, isValidReportPeriod } from '../utils/dateRange'
+import { reportsToCsv } from '../utils/csv'
+import { toInterventionDetail } from '../utils/interventions'
 
 /**
- * Separador "Intervenções" (RF-WEB07, US10): histórico paginado com filtros no servidor (período, técnico,
- * canceladas e piscina) e pesquisa local nas páginas carregadas. `poolId` vem de `?pool=` (ligação futura do `clients`).
+ * Separador "Intervenções" (RF-WEB07, US10): intervenções concluídas do período, com leituras, paginação por
+ * cursor e CSV. "Ver detalhe" abre a intervenção (leituras, consumíveis, checklist, notas e vistoria comercial)
+ * com "Imprimir / Guardar PDF" (D-24).
  */
-export default function InterventionsPanel({ reference, poolId, onClearPool }) {
-  const [period, setPeriod] = useState({ from: '', to: '' })
-  const [techId, setTechId] = useState('')
-  const [includeCancelled, setIncludeCancelled] = useState(false)
-  const [search, setSearch] = useState('')
+export default function InterventionsPanel() {
+  const reports = useReports()
+  const [notice, setNotice] = useState('')
   const [selected, setSelected] = useState(null)
-
-  const { startMs, endMs } = rangeFromInputs(period.from, period.to)
-  const history = useInterventionsHistory({ includeCancelled, startMs, endMs, techId: techId || null, poolId: poolId || null }, reference)
   const detail = useInterventionDetail(selected)
+  const clearNotice = useCallback(() => setNotice(''), [])
+  const closeDetail = useCallback(() => setSelected(null), [])
+  const openDetail = useCallback((report) => setSelected(toInterventionDetail(report)), [])
 
-  // Estado derivado: pesquisa local sobre as páginas carregadas.
-  const visibleRows = history.rows.filter((row) => matchesIntervention(row, search))
-  const poolName = poolId ? history.pools.get(poolId)?.name || history.pools.get(poolId)?.local_address || poolId : null
-
-  function quickPeriod(days) {
-    const today = todayInput(Date.now())
-    setPeriod({ from: shiftInputDate(today, -(days - 1)), to: today })
+  function handleExport() {
+    if (reports.visibleReports.length === 0) return
+    const csv = reportsToCsv(reports.visibleReports, formatReportDateTime)
+    const file = new Blob([csv], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(file)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'intervencoes-concluidas.csv'
+    link.click()
+    // Limpeza: liberta o URL temporário depois de iniciar a descarga.
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
+    setNotice('A página atual foi exportada em CSV.')
   }
 
+  const invalidPeriod = !isValidReportPeriod(reports.period)
+  const hasSearch = reports.searchTerm.trim().length > 0
+
   return (
-    <div className="space-y-4">
-      <div className={`${CARD_CLASS} space-y-4 p-4`}>
-        <PeriodFields idPrefix="interventions" from={period.from} to={period.to} onChange={setPeriod} onQuick={quickPeriod} />
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-          <div className="lg:w-64">
-            <label htmlFor="interventions-tech" className="text-sm font-medium text-slate-700">
-              Técnico
-            </label>
-            <select id="interventions-tech" value={techId} onChange={(event) => setTechId(event.target.value)} className={INPUT_CLASS}>
-              <option value="">Todos os técnicos</option>
-              {reference.technicians.map((tech) => (
-                <option key={tech.id} value={tech.id}>
-                  {tech.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex-1">
-            <label htmlFor="interventions-search" className="text-sm font-medium text-slate-700">
-              Pesquisar nos resultados
-            </label>
-            <input
-              id="interventions-search"
-              type="search"
-              placeholder="Cliente, piscina, técnico, serviço ou notas"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              className={INPUT_CLASS}
-            />
-          </div>
-          <label className="flex items-center gap-2 pb-2 text-sm text-slate-700">
-            <input
-              type="checkbox"
-              checked={includeCancelled}
-              onChange={(event) => setIncludeCancelled(event.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 accent-primary"
-            />
-            Incluir canceladas
-          </label>
-          <div className="pb-0.5">
-            <ExportCsvButton rows={visibleRows} columns={INTERVENTION_CSV_COLUMNS} fileName={csvFileName('relatorio-intervencoes', period.to || period.from)} />
-          </div>
-        </div>
-        {poolId && (
-          <div className="flex items-center gap-3 text-sm text-slate-600">
-            <span>
-              A mostrar só a piscina <strong>{poolName}</strong>.
-            </span>
-            <button type="button" onClick={onClearPool} className="font-medium text-primary hover:underline">
-              Ver todas
-            </button>
-          </div>
-        )}
-      </div>
+    <div className="space-y-6">
+      <ReportsPeriodBar
+        period={reports.period}
+        onPeriodChange={reports.setPeriod}
+        onExport={handleExport}
+        exportDisabled={reports.loading || reports.visibleReports.length === 0}
+      />
 
-      {history.loading ? (
-        <LoadingSpinner label="A carregar histórico..." />
-      ) : history.error ? (
-        <div className="space-y-3">
-          <ErrorAlert message={history.error} />
-          <button type="button" onClick={history.reload} className={SECONDARY_BUTTON}>
-            Tentar novamente
-          </button>
-        </div>
-      ) : visibleRows.length === 0 ? (
-        <div className={`${CARD_CLASS} p-8 text-center text-sm text-slate-500`}>
-          {history.rows.length === 0 ? 'Não há intervenções com estes filtros.' : 'Nenhuma intervenção carregada corresponde à pesquisa.'}
-        </div>
-      ) : (
-        <InterventionsTable rows={visibleRows} onOpen={setSelected} />
+      <Notice message={notice} onClose={clearNotice} />
+      {invalidPeriod && <ErrorAlert message="O início do período tem de ser anterior ou igual ao fim." />}
+      <ErrorAlert message={reports.summaryError} />
+      <ReportsStats counts={reports.counts} loading={reports.summaryLoading} />
+
+      <ReportsToolbar
+        searchTerm={reports.searchTerm}
+        onSearchChange={reports.setSearchTerm}
+        type={reports.type}
+        onTypeChange={reports.setType}
+        technicianId={reports.technicianId}
+        onTechnicianChange={reports.setTechnicianId}
+        technicians={reports.technicians}
+        pageSize={reports.pageSize}
+        pageSizeOptions={reports.pageSizeOptions}
+        onPageSizeChange={reports.setPageSize}
+        onReset={reports.resetFilters}
+      />
+
+      <ErrorAlert message={reports.error} />
+      {(reports.error || reports.summaryError) && (
+        <button type="button" onClick={reports.reload} className={SECONDARY_BUTTON}>
+          Tentar novamente
+        </button>
       )}
 
-      <ErrorAlert message={history.moreError} />
-      {!history.loading && !history.error && (
-        <div className="flex flex-col items-center gap-2 text-sm text-slate-500 sm:flex-row sm:justify-between">
-          <span>
-            {visibleRows.length} de {history.rows.length} intervenç{history.rows.length === 1 ? 'ão carregada' : 'ões carregadas'}
-          </span>
-          {history.hasMore && (
-            <button type="button" onClick={history.loadMore} disabled={history.loadingMore} className={SECONDARY_BUTTON}>
-              {history.loadingMore ? 'A carregar...' : 'Carregar mais'}
-            </button>
-          )}
+      {invalidPeriod && (
+        <div className={`${CARD_CLASS} p-6 text-sm text-slate-600`} role="status">
+          Corrija o intervalo para carregar os dados.
         </div>
       )}
+      {!invalidPeriod && !reports.error && reports.loading && (
+        <LoadingSpinner label="A carregar intervenções..." />
+      )}
+      {!invalidPeriod && !reports.error && !reports.loading && reports.visibleReports.length === 0 && (
+        <div className={`${CARD_CLASS} p-8 text-center text-sm text-slate-600`} role="status">
+          {hasSearch
+            ? 'Nenhuma intervenção nesta página corresponde à pesquisa.'
+            : 'Não há intervenções concluídas para os filtros selecionados.'}
+        </div>
+      )}
+      {!invalidPeriod && !reports.error && !reports.loading && reports.visibleReports.length > 0 && (
+        <ReportsTable reports={reports.visibleReports} onOpenDetail={openDetail} />
+      )}
 
-      {selected && <InterventionDetail key={selected.id} intervention={selected} detail={detail} onClose={() => setSelected(null)} />}
+      {!invalidPeriod && !reports.loading && !reports.error && reports.pageItemCount > 0 && (
+        <ReportsPagination
+          pageNumber={reports.pageNumber}
+          totalPages={reports.totalPages}
+          pageItemCount={reports.pageItemCount}
+          totalCount={reports.totalCount}
+          searchActive={hasSearch}
+          hasPreviousPage={reports.hasPreviousPage}
+          hasNextPage={reports.hasNextPage}
+          loadingMore={reports.loadingMore}
+          onPrevious={reports.loadPreviousPage}
+          onNext={reports.loadNextPage}
+        />
+      )}
+      <ReportsArchiveNotice />
+
+      {selected && <InterventionDetail intervention={selected} detail={detail} onClose={closeDetail} />}
     </div>
   )
 }
