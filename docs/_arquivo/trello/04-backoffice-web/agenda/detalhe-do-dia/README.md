@@ -14,5 +14,5 @@ Desenhar a grelha cronológica (timeline diária) com os horários, os técnicos
 
 ## Anexos
 
-![Ecrã_Detalhe_do_Dia_-_WEB.png](detalhe-do-dia.png)
+![Ecrã_Detalhe_do_Dia_-_WEB.png](../../../../../04-backoffice/prototipos/agenda/detalhe-do-dia.png)
 _detalhe-do-dia.png — original: Ecrã_Detalhe_do_Dia_-_WEB.png_

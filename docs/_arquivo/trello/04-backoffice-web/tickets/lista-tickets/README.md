@@ -14,5 +14,5 @@ Desenhar o painel de receção de orçamentos e pedidos de assistência, com ord
 
 ## Anexos
 
-![image.png](lista-tickets.png)
+![image.png](../../../../../04-backoffice/prototipos/tickets/lista-tickets.png)
 _lista-tickets.png — original: image.png_

@@ -18,8 +18,8 @@ Construir o formulário onde o cliente reporta um problema técnico, incluindo o
 
 ## Anexos
 
-![Captura_de_ecrã_2026-10-26_230648.png](pedido-avaria-orcamento-01.png)
+![Captura_de_ecrã_2026-10-26_230648.png](../../../../05-app-cliente/prototipos/pedido-avaria-orcamento-01.png)
 _pedido-avaria-orcamento-01.png — original: Captura_de_ecrã_2026-10-26_230648.png_
 
-![Captura_de_ecrã_2026-10-26_230707.png](pedido-avaria-orcamento-02.png)
+![Captura_de_ecrã_2026-10-26_230707.png](../../../../05-app-cliente/prototipos/pedido-avaria-orcamento-02.png)
 _pedido-avaria-orcamento-02.png — original: Captura_de_ecrã_2026-10-26_230707.png_

@@ -85,14 +85,14 @@ Utilizador->>Frontend: Clica em "Voltar ao Login" na App e autentica-se com a no
 
 - [fluxo-de-recuperacao-de-palavra-passe.md](fluxo-de-recuperacao-de-palavra-passe.md) — versão em texto de [fluxo-de-recuperacao-de-palavra-passe.docx](fluxo-de-recuperacao-de-palavra-passe.docx)
 
-![Captura_de_ecrã_2026-10-26,_às_15.44.06.png](login-e-recuperacao-01.png)
+![Captura_de_ecrã_2026-10-26,_às_15.44.06.png](../../../../../04-backoffice/prototipos/auth/login-e-recuperacao-01.png)
 _login-e-recuperacao-01.png — original: Captura_de_ecrã_2026-10-26,_às_15.44.06.png_
 
-![Captura_de_ecrã_2026-10-26,_às_16.36.51.png](login-e-recuperacao-02.png)
+![Captura_de_ecrã_2026-10-26,_às_16.36.51.png](../../../../../04-backoffice/prototipos/auth/login-e-recuperacao-02.png)
 _login-e-recuperacao-02.png — original: Captura_de_ecrã_2026-10-26,_às_16.36.51.png_
 
-![Captura_de_ecrã_2026-10-28,_às_09.19.22.png](login-e-recuperacao-03.png)
+![Captura_de_ecrã_2026-10-28,_às_09.19.22.png](../../../../../04-backoffice/prototipos/auth/login-e-recuperacao-03.png)
 _login-e-recuperacao-03.png — original: Captura_de_ecrã_2026-10-28,_às_09.19.22.png_
 
-![Captura_de_ecrã_2026-11-05_102055.png](login-e-recuperacao-04.png)
+![Captura_de_ecrã_2026-11-05_102055.png](../../../../../04-backoffice/prototipos/auth/login-e-recuperacao-04.png)
 _login-e-recuperacao-04.png — original: Captura_de_ecrã_2026-11-05_102055.png_

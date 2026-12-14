@@ -24,5 +24,5 @@ Lista simples e vertical com os relatórios das visitas passadas e botão para e
 
 ## Anexos
 
-![image.png](historico-e-faturacao.png)
+![image.png](../../../../05-app-cliente/prototipos/historico-e-faturacao.png)
 _historico-e-faturacao.png — original: image.png_

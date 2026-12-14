@@ -91,8 +91,8 @@ Frontend-->>Utilizador: Exibe ecrã de sucesso e confirmação com notificação
 
 - [modal-de-agendamento-de-manutencao.md](modal-de-agendamento-de-manutencao.md) — versão em texto de [modal-de-agendamento-de-manutencao.docx](modal-de-agendamento-de-manutencao.docx)
 
-![Captura_de_ecrã_2026-10-26,_às_16.41.27.png](agendamento-manutencao-01.png)
+![Captura_de_ecrã_2026-10-26,_às_16.41.27.png](../../../../05-app-cliente/prototipos/agendamento-manutencao-01.png)
 _agendamento-manutencao-01.png — original: Captura_de_ecrã_2026-10-26,_às_16.41.27.png_
 
-![Captura_de_ecrã_2026-10-28,_às_09.14.14.png](agendamento-manutencao-02.png)
+![Captura_de_ecrã_2026-10-28,_às_09.14.14.png](../../../../05-app-cliente/prototipos/agendamento-manutencao-02.png)
 _agendamento-manutencao-02.png — original: Captura_de_ecrã_2026-10-28,_às_09.14.14.png_

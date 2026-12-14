@@ -14,5 +14,5 @@ O ecrã modular onde o técnico trabalha. Deve conter blocos colapsáveis: 1. Ch
 
 ## Anexos
 
-![image.png](execucao-servico-checkin.png)
+![image.png](../../../../../06-app-guimagua/prototipos/tecnico/execucao-servico-checkin.png)
 _execucao-servico-checkin.png — original: image.png_

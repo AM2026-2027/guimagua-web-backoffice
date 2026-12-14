@@ -18,5 +18,5 @@ Estado visual vermelho/laranja na telemetria, com um cartão de sugestão autom�
 
 ## Anexos
 
-![Piscina_Infinty_Privada.png](alerta-acao-corretiva.png)
+![Piscina_Infinty_Privada.png](../../../../05-app-cliente/prototipos/alerta-acao-corretiva.png)
 _alerta-acao-corretiva.png — original: Piscina_Infinty_Privada.png_

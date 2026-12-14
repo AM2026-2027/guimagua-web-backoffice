@@ -20,5 +20,5 @@ Desenhar a página de Login e o estado/modal de recuperação de palavra-passe.
 
 ## Anexos
 
-![image.png](62-ecra-de-autenticacao.png)
+![image.png](../../../../../../../04-backoffice/prototipos/auth/62-ecra-de-autenticacao.png)
 _62-ecra-de-autenticacao.png — original: image.png_

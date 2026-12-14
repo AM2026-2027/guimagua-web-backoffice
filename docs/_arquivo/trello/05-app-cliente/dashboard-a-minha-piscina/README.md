@@ -20,5 +20,5 @@ Ecrã principal com o estado da água em tempo real (widgets de telemetria redon
 
 ## Anexos
 
-![image.png](dashboard-a-minha-piscina.png)
+![image.png](../../../../05-app-cliente/prototipos/dashboard-a-minha-piscina.png)
 _dashboard-a-minha-piscina.png — original: image.png_

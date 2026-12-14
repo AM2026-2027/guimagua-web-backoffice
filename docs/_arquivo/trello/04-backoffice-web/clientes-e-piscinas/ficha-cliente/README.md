@@ -14,5 +14,5 @@ Desenhar o cabeçalho com os dados do cliente e a navegação por separadores pa
 
 ## Anexos
 
-![Ecrã_Ficha_de_Cliente.png](ficha-cliente.png)
+![Ecrã_Ficha_de_Cliente.png](../../../../../04-backoffice/prototipos/clients/ficha-cliente.png)
 _ficha-cliente.png — original: Ecrã_Ficha_de_Cliente.png_

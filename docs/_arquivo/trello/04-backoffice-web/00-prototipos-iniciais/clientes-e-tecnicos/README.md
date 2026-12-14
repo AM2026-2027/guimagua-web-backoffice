@@ -14,5 +14,5 @@ Desenhar os ecrãs de listagem e de detalhe para os Clientes e para a gestão de
 
 ## Anexos
 
-![Captura_de_ecrã_2026-10-09_201404.png](clientes-e-tecnicos.png)
+![Captura_de_ecrã_2026-10-09_201404.png](../../../../../04-backoffice/prototipos/00-iniciais/clientes-e-tecnicos.png)
 _clientes-e-tecnicos.png — original: Captura_de_ecrã_2026-10-09_201404.png_

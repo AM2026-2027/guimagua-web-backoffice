@@ -9,7 +9,7 @@ Vamos planear o módulo **[clients | team | services-catalog | inventory | dashb
 Nesta fase **não cries nem edites ficheiros**.
 
 1. Lê o `AGENTS.md` por inteiro e segue-o.
-2. Em `docs/modulos.md`, encontra este módulo e lê só a documentação indicada: os ecrãs (abre as imagens PNG dos protótipos), a spec `implementacao/`, os RF/US, `docs/modelo-dados.md`, as validações do dicionário de dados e `docs/decisoes.md`. Os nomes de coleções das specs antigas podem estar desatualizados: prevalece `docs/modelo-dados.md`.
+2. Em `docs/modulos.md`, encontra este módulo e lê só a documentação indicada: o documento do módulo em `docs/04-backoffice/`, os protótipos (abre as imagens PNG), os RF/US em `docs/01-requisitos/requisitos.md`, `docs/modelo-dados.md`, `docs/03-dados/validacoes.md` e as decisões em `docs/decisoes.md`. Os nomes de coleções das specs antigas podem estar desatualizados: prevalece `docs/modelo-dados.md`.
 3. Inspeciona `src/App.jsx`, `src/constants/`, `src/shared/components/`, `src/layout/`, `src/features/[pasta]/` e o serviço do módulo.
 4. Corre `git branch --show-current` e `git status --short`. Se não estiver num branch `feat/[a|b]-[modulo]`, indica os comandos exatos para o criar a partir de `grupo-[a|b]`, sem os executar.
 5. Apresenta o plano com:
