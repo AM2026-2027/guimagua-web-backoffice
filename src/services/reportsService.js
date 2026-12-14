@@ -158,7 +158,7 @@ export async function listReportsPage({
 }
 
 export async function countReports(period, { technicianId = 'all', serviceIds = null } = {}) {
-  if (serviceIds && serviceIds.length === 0) return { completed: 0, pdfAvailable: 0 }
+  if (serviceIds && serviceIds.length === 0) return { completed: 0 }
   if (serviceIds && serviceIds.length > IN_QUERY_MAX) {
     throw new Error('O filtro de tipo inclui demasiados serviços para uma consulta Firestore.')
   }
@@ -169,16 +169,9 @@ export async function countReports(period, { technicianId = 'all', serviceIds = 
   ]
   if (technicianId !== 'all') constraints.push(where('tech_id', '==', technicianId))
   if (serviceIds) constraints.push(where('service_id', 'in', serviceIds))
-  const [completed, pdfAvailable] = await Promise.all([
-    getCountFromServer(query(collection(db, APPOINTMENTS), ...constraints)),
-    getCountFromServer(
-      query(collection(db, APPOINTMENTS), ...constraints, where('report_pdf_path', '!=', null)),
-    ),
-  ])
-  return {
-    completed: completed.data().count,
-    pdfAvailable: pdfAvailable.data().count,
-  }
+  // Sem contagem de PDF: com a D-24 o relatório imprime-se no momento e nenhum PDF fica guardado (P-03).
+  const completed = await getCountFromServer(query(collection(db, APPOINTMENTS), ...constraints))
+  return { completed: completed.data().count }
 }
 
 export async function countPoolReadings(period) {

@@ -17,16 +17,11 @@ function StatCard({ label, value, hint }) {
 export default function ReportsStats({ counts, loading }) {
   const values = loading ? null : counts
   return (
-    <section aria-label="Estatísticas do período" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <section aria-label="Estatísticas do período" className="grid gap-4 sm:grid-cols-2">
       <StatCard
         label="Intervenções concluídas"
         value={values?.completed}
         hint="No período selecionado"
-      />
-      <StatCard
-        label="PDF disponíveis"
-        value={values?.pdfAvailable}
-        hint="Com caminho registado no Storage"
       />
       <StatCard
         label="Leituras físico-químicas"

@@ -12,7 +12,7 @@ function csvCell(value) {
 
 export function reportsToCsv(reports, formatDateTime) {
   const rows = [
-    ['ID da intervenção', 'Data agendada', 'Cliente', 'Piscina', 'Técnico', 'Tipo de serviço', 'Estado', 'PDF disponível'],
+    ['ID da intervenção', 'Data agendada', 'Cliente', 'Piscina', 'Técnico', 'Tipo de serviço', 'Estado'],
     ...reports.map((report) => [
       report.id,
       formatDateTime(report.date),
@@ -21,7 +21,6 @@ export function reportsToCsv(reports, formatDateTime) {
       report.technician?.name ?? report.tech_name ?? '',
       report.service?.name ?? '',
       report.status,
-      report.report_pdf_path ? 'Sim' : 'Não',
     ]),
   ]
   return `\uFEFF${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}`
