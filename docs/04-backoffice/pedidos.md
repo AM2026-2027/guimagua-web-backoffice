@@ -85,4 +85,4 @@ Linhas do orçamento (`quote_items`): Peça, Serviço, Mão de obra e Preço do 
 
 - A resposta ao cliente e o orçamento são enviados à mão (email, telefone, WhatsApp); o backoffice só regista.
 - A aceitação e o pagamento são registados pelo admin; o cliente não aprova na App.
-- **Pendente P-05:** as regras deixam o comercial ler e alterar todos os pedidos, incluindo os orçamentos técnicos.
+- **P-05 (por publicar):** as regras atuais ainda deixam o comercial ler e alterar todos os pedidos; a cópia nova tira-lhe esse acesso.

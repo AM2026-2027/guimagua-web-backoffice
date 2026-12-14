@@ -8,12 +8,13 @@ Duração prevista: 2 a 3 horas. Convém fazer o teste num só dia, porque o che
 
 | # | Verificar | OK |
 |---|---|---|
-| 0.1 | Regras do Firestore e do Storage publicadas a partir de [`../03-dados/regras/`](../03-dados/regras/) ([`../08-operacao/`](../08-operacao/README.md)) | |
-| 0.2 | Os 16 índices compostos de [`../03-dados/indices.md`](../03-dados/indices.md) existem e estão "Ativados" (o 16, `stock_movements`, é novo) | |
+| 0.1 | Regras do Firestore (a versão com a P-01 e a P-05) e do Storage publicadas a partir de [`../03-dados/regras/`](../03-dados/regras/) ([`../08-operacao/`](../08-operacao/README.md)) | |
+| 0.2 | Os 16 índices compostos de [`../03-dados/indices.md`](../03-dados/indices.md) existem e estão "Ativados" (o 16, `stock_movements`, criado a 14/12/2026) | |
 | 0.3 | O backoffice publicado é o da `main` atual (https://guimagua-app.web.app) | |
 | 0.4 | O simulador está a correr no miniPC (`docker compose logs -f simulador` mostra "Envio concluído" a cada 5 minutos) | |
 | 0.5 | APK da App Guimágua e da App Cliente instalados a partir da `main` atual, em dois telemóveis ou emuladores com câmara | |
 | 0.6 | Um email de teste com caixa de correio acessível para o cliente, que **não** seja o do product owner (por exemplo, um alias `empresa+cliente1@gmail.com`) | |
+| 0.5a | App Check (P-02): o token de depuração de cada telemóvel com a App Guimágua está registado na consola ([`../08-operacao/`](../08-operacao/README.md#app-check-p-02)); a obrigatoriedade no AI Logic pode ficar desligada até ao passo 7.5 | |
 | 0.7 | Uma folha para anotar: número do cliente, nomes de utilizador e palavras-passe temporárias da equipa (apagar no fim) | |
 
 ## 1. Backoffice: configuração
@@ -79,7 +80,7 @@ Duração prevista: 2 a 3 horas. Convém fazer o teste num só dia, porque o che
 
 | # | Ação | Resultado esperado | OK |
 |---|---|---|---|
-| 5.1 | Relatórios › Intervenções, período de hoje | A visita de 4 com as leituras; os valores fora destacados | |
+| 5.1 | Relatórios › Intervenções, período de hoje | A visita de 4 com as leituras; os valores fora destacados; as estatísticas só com "Intervenções concluídas" e "Leituras físico-químicas" e sem "Sem PDF registado" na lista (P-03) | |
 | 5.2 | "Ver detalhe" | Leituras, consumíveis, checklist, notas, check-in com atraso, aviso de anomalia, número de fotografias | |
 | 5.3 | Em "Notas do técnico", confirmar se aparecem as notas que o técnico escreveu | Aparecem as notas do técnico; as do agendamento aparecem à parte, em "Notas do agendamento" (P-08) | |
 | 5.3a | Na lista, uma intervenção sem leituras | A coluna "Parâmetros registados" diz "Sem leituras registadas", sem notas | |
@@ -117,6 +118,7 @@ Duração prevista: 2 a 3 horas. Convém fazer o teste num só dia, porque o che
 | 7.5 | "Gerar simulação" (com rede) | Em até um minuto, imagem "Antes / Simulação"; "Guardar esta simulação" | |
 | 7.6 | "Concluir vistoria" | "Vistoria concluída." | |
 | 7.7 | Backoffice › Relatórios › Ver detalhe da vistoria | Tipo, forma, medidas, desejos, foto do local e simulação | |
+| 7.5a | Consola › App Check › Firebase AI Logic | Os pedidos da simulação aparecem como verificados. Se a obrigatoriedade estiver ativa, repetir 7.5 num telemóvel sem token registado: a simulação falha | |
 | 7.8 | Firebase › Faturação | O custo das simulações aparece e está dentro do orçamento (D-21) | |
 
 ## 8. App Cliente: relatórios e pedidos
@@ -158,6 +160,8 @@ Duração prevista: 2 a 3 horas. Convém fazer o teste num só dia, porque o che
 | 11.5 | Desativar o cliente no backoffice; abrir a App Cliente | Não entra | |
 | 11.6 | Criar outra conta na App Cliente com um email que tem ficha mas já está ligada a outra conta | Recusa a ligação | |
 | 11.7 | Agenda: cancelar uma visita agendada; na App Guimágua, tentar o check-in | "Esta visita foi cancelada no backoffice." | |
+| 11.7a | Nova visita para hoje. Na App Guimágua, abrir a visita e pôr o telemóvel em modo de avião; no backoffice, cancelá-la; no telemóvel, fazer o check-in e voltar a ligar a rede | A escrita é recusada ao sincronizar (P-01) e a visita passa a aparecer como cancelada | |
+| 11.7b | Com o comercial, abrir a App Guimágua e confirmar que não há nada de pedidos | As regras já não deixam o comercial ler pedidos (P-05); a app não tem esse ecrã | |
 | 11.8 | Agendar uma manutenção cujo produto previsto não tem stock | Aviso de stock; só grava com "Agendar com alerta de stock" | |
 
 ## 12. Fecho do teste

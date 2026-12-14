@@ -22,7 +22,7 @@ stateDiagram-v2
 | `completed` | Concluída | Nada | Relatórios (BO), histórico e relatório (AC) |
 | `cancelled` | Cancelada | Nada | Agenda (BO), riscada |
 
-**Regras do fecho** (AG, `ClosureRules`): a visita tem de estar em curso; pH, cloro e temperatura obrigatórios e dentro dos intervalos válidos (salinidade opcional); fotografias "Antes" e "Depois"; assinatura do cliente, se estiver presente (o técnico pode desligar "Cliente presente no local"); numa visita de diagnóstico, o diagnóstico registado. A checklist e os produtos não bloqueiam. A vistoria comercial tem as suas regras (`SurveyRules`): em curso, tipo de projeto e foto do local. **Pendente P-01:** as regras do Firestore ainda deixam técnicos e comerciais mudar visitas que não são suas.
+**Regras do fecho** (AG, `ClosureRules`): a visita tem de estar em curso; pH, cloro e temperatura obrigatórios e dentro dos intervalos válidos (salinidade opcional); fotografias "Antes" e "Depois"; assinatura do cliente, se estiver presente (o técnico pode desligar "Cliente presente no local"); numa visita de diagnóstico, o diagnóstico registado. A checklist e os produtos não bloqueiam. A vistoria comercial tem as suas regras (`SurveyRules`): em curso, tipo de projeto e foto do local. **P-01 (por publicar):** as regras publicadas ainda deixam técnicos e comerciais mudar visitas que não são suas; a cópia nova só deixa mudar as próprias, não canceladas, para `in_progress` ou `completed`.
 
 ## Pedido (`tickets.status`)
 

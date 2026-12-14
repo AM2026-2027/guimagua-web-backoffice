@@ -87,5 +87,6 @@ O backoffice mostra a vistoria em Relatórios › Ver detalhe.
 - O check-in não confirma que o técnico está na morada (a localização só fica nas fotografias).
 - Não há stock por viatura.
 - O fecho não atualiza os equipamentos da piscina (US08).
-- **Pendente P-01:** as regras deixam técnicos e comerciais alterar visitas que não são suas. Um comentário em `StartInterventionUseCase` diz que as regras recusam o check-in numa visita cancelada; não recusam (a app é que o impede).
+- **P-01 (por publicar):** as regras atuais ainda deixam técnicos e comerciais alterar visitas que não são suas. A cópia nova limita-os às suas visitas e aos campos que a app grava, e recusa alterações numa visita cancelada, como o comentário em `StartInterventionUseCase` já dizia.
+- **App Check (P-02):** instalado no arranque (`GuimaguaApp` → `core/di/AppCheckSetup`). Debug usa o fornecedor de depuração e release o Play Integrity. Só protege o AI Logic depois de o product owner ativar a obrigatoriedade na consola ([`../08-operacao/`](../08-operacao/README.md#app-check-p-02)).
 - Distribuída como APK de depuração (D-26).

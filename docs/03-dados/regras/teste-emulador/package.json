@@ -1,0 +1,14 @@
+{
+  "name": "guimagua-teste-regras",
+  "private": true,
+  "type": "module",
+  "description": "Testes das regras do Firestore no emulador (P-01, P-05). Não faz parte do build do backoffice.",
+  "scripts": {
+    "test": "firebase-tools emulators:exec --only firestore --project demo-guimagua \"node teste-regras.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.0",
+    "firebase-tools": "^15.0.0"
+  }
+}

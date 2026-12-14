@@ -28,7 +28,7 @@ O Firestore cria sozinho um índice por campo. Chega para consultas só com igua
 Notas:
 - Os índices 1, 2, 3 e 11 foram pedidos nos PR das apps; os do backoffice foram sendo criados pelo link do erro durante o desenvolvimento. Antes do teste final, confirmar na consola que existem todos.
 - O índice 16 é novo (P-07, 14/12/2026) e ainda tem de ser criado na consola. A rota do dia nos Relatórios usa o índice 1; o detalhe da intervenção (`pool_readings` por `appointment_id`) e os movimentos sem filtro de tipo só usam índices simples.
-- A contagem de relatórios "com PDF" (`report_pdf_path != null`) pode pedir mais um índice; com a D-24 essa contagem é sempre 0 (pendente P-03), e o índice só deve ser criado se o erro aparecer.
+- A contagem de relatórios "com PDF" (`report_pdf_path != null`) saiu do backoffice com a P-03; não é preciso índice para ela.
 
 ## Consultas que, de propósito, não precisam de índice composto
 
