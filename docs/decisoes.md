@@ -3,7 +3,7 @@
 Registo das decisões tomadas e das que estão pendentes. Quando um agente encontrar uma pendente relevante para a tarefa, deve indicá-la no plano e não avançar nessa parte sem aprovação.
 Este ficheiro é partilhado: só se altera com autorização, via PR `chore/*` para a `main`.
 
-Vale para os quatro repositórios (backoffice, App Guimágua, App Cliente e simulador). Cada decisão indica o que altera; quando uma decisão posterior muda outra, a mais recente prevalece e a anterior fica anotada. O impacto de cada decisão nos requisitos da 1.ª entrega está no próprio texto da decisão e, de forma consolidada, na pasta `01-requisitos/`.
+Vale para os quatro repositórios (backoffice, App Guimágua, App Cliente e simulador). Cada decisão indica o que altera; quando uma decisão posterior muda outra, a mais recente prevalece e a anterior fica anotada. O impacto de cada decisão nos requisitos da 1.ª entrega está no próprio texto da decisão e, de forma consolidada, em [`01-requisitos/`](01-requisitos/README.md).
 
 ## Tomadas
 
