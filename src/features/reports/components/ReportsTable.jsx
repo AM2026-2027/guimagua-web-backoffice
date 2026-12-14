@@ -110,8 +110,8 @@ export default function ReportsTable({ reports, onOpenDetail }) {
                       {reading.telemetry_check ? ` · ${sensorCheckLabel(reading.telemetry_check)}` : ''}
                     </p>
                   )}
-                  {!reading && report.notes && <p className="text-xs text-slate-600">{report.notes}</p>}
-                  {!reading && !report.notes && <span className="text-xs text-slate-400">Sem leituras registadas</span>}
+                  {/* As notas (do técnico e do agendamento) aparecem só no detalhe, cada uma com o seu título. */}
+                  {!reading && <span className="text-xs text-slate-400">Sem leituras registadas</span>}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3">
                   <StatusBadge
