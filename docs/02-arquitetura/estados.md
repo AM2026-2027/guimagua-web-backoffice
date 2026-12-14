@@ -36,7 +36,7 @@ stateDiagram-v2
 
 | Estado | Rótulo | SLA |
 |---|---|---|
-| `pending` | Pendente de triagem | Conta desde `created_at`: crítico depois de 24 h, atenção perto disso |
+| `pending` | Pendente de triagem | 24 h desde `created_at`: crítico com 6 h ou menos por cumprir (pedido com mais de 18 h), atenção entre 6 e 18 h, regular com mais de 18 h |
 | `in_analysis` | Em triagem | Idem |
 | `responded` | Respondido | Termina; o cliente vê a resposta |
 
