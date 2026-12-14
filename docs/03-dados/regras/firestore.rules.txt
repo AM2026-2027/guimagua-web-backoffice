@@ -1,0 +1,253 @@
+// CÓPIA DE REFERÊNCIA das regras do Cloud Firestore (D-13).
+// Não é publicada a partir daqui: o product owner publica-as na consola do Firebase.
+// Versão entregue ao product owner a 14/12/2026. Se a consola tiver outra versão, prevalece a da consola
+// e esta cópia deve ser atualizada num PR chore/*.
+// Explicação bloco a bloco: docs/03-dados/regras-firestore.md
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function userDocExists() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function roleMatches(roleName) {
+      let userRole = getUserData().role;
+      return userRole == roleName
+        || (roleName == 'technician' && userRole == 'tecnico')
+        || (roleName == 'client' && userRole == 'cliente');
+    }
+
+    function hasRole(roleName) {
+      return userDocExists()
+        && roleMatches(roleName)
+        && (!('is_active' in getUserData()) || getUserData().is_active != false);
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isTechnician() {
+      return hasRole('technician');
+    }
+
+    function isCommercial() {
+      return hasRole('commercial');
+    }
+
+    function isClient() {
+      return hasRole('client');
+    }
+
+    // App Cliente: o email da conta, já confirmado, é este.
+    function hasVerifiedEmail(email) {
+      return isAuthenticated()
+        && request.auth.token.email_verified == true
+        && email == request.auth.token.email;
+    }
+
+    // App Cliente: a ficha do cliente (clients/{clientId}) está ligada a esta conta.
+    function isOwnClient(clientId) {
+      return isAuthenticated()
+        && get(/databases/$(database)/documents/clients/$(clientId)).data.get('user_id', null) == request.auth.uid;
+    }
+
+    // App Guimágua: a visita está atribuída a quem faz o pedido.
+    function isAssignedTo(appointmentId) {
+      return get(/databases/$(database)/documents/appointments/$(appointmentId)).data.tech_id == request.auth.uid;
+    }
+
+    function countersPath() {
+      return /databases/$(database)/documents/settings/counters;
+    }
+
+    match /users/{userId} {
+      // D-08: o registo na App Cliente cria só perfis de cliente, ativos, com o email da conta.
+      allow create: if isAuthenticated()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'email', 'name', 'phone', 'role', 'is_active', 'created_at', 'updated_at'
+        ])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.role == 'client'
+        && request.resource.data.is_active == true
+        && request.resource.data.created_at == request.time
+        && request.resource.data.updated_at == request.time;
+
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow read, write: if isAdmin();
+    }
+
+    match /clients/{clientId} {
+      // App Cliente: a ficha ligada à conta.
+      allow read: if isAuthenticated() && resource.data.get('user_id', null) == request.auth.uid;
+      // App Cliente: a ficha criada no backoffice com o mesmo email, depois de o confirmar.
+      allow read: if hasVerifiedEmail(resource.data.email);
+      // App Cliente: ligar essa ficha à conta (só user_id e updated_at, e só se ainda não estava ligada).
+      allow update: if hasVerifiedEmail(resource.data.email)
+        && resource.data.get('user_id', null) == null
+        && request.resource.data.user_id == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['user_id', 'updated_at']);
+      // App Cliente: criar a ficha, com o próximo número de cliente da mesma transação.
+      allow create: if isClient()
+        && hasVerifiedEmail(request.resource.data.email)
+        && request.resource.data.keys().hasOnly([
+          'name', 'name_lower', 'email', 'phone', 'address', 'postal_code', 'city', 'nif', 'notes',
+          'user_id', 'is_active', 'client_number', 'created_at', 'updated_at'
+        ])
+        && request.resource.data.user_id == request.auth.uid
+        && request.resource.data.is_active == true
+        && (
+          ('client_number' in request.resource.data
+            && request.resource.data.client_number == getAfter(countersPath()).data.last_client_number)
+          || (!('client_number' in request.resource.data) && !exists(countersPath()))
+        );
+
+      allow read: if isTechnician() || isCommercial();
+      allow read, write: if isAdmin();
+
+      // App Cliente: o cliente edita os dados de faturação da própria ficha.
+      allow update: if isClient() && resource.data.get('user_id', null) == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys()
+       .hasOnly(['name', 'name_lower', 'phone', 'address', 'postal_code', 'city', 'nif', 'updated_at']);
+    }
+
+    match /pools/{poolId} {
+      allow read: if isClient()
+        && resource.data.client_id == request.auth.uid;
+      // App Cliente: as piscinas da ficha ligada à conta.
+      allow read: if isOwnClient(resource.data.client_id);
+      allow read: if isTechnician() || isCommercial();
+      allow read, write: if isAdmin();
+    }
+
+    // D-22: escrito só pelo simulador (chave de serviço, não passa por estas regras).
+    match /pool_telemetry/{poolId} {
+      allow read: if isAdmin() || isTechnician() || isCommercial();
+      // App Cliente: piscina da própria ficha; resource == null é uma piscina que ainda não enviou dados.
+      allow read: if isAuthenticated()
+        && (resource == null || isOwnClient(resource.data.client_id));
+    }
+
+    match /consumables/{itemId} {
+      allow read: if isTechnician() || isCommercial() || isAdmin();
+      allow write: if isAdmin();
+      // App Guimágua: no fecho da intervenção, o técnico só desconta o stock (físico e projetado).
+      allow update: if isTechnician()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['stock_quantity', 'projected_stock', 'updated_at']);
+    }
+
+    match /services/{serviceId} {
+      allow read: if isTechnician() || isCommercial() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isClient()
+        && resource.data.client_id == request.auth.uid;
+      // App Cliente: visitas da ficha ligada à conta (cartão da próxima visita e histórico de relatórios).
+      allow read: if isOwnClient(resource.data.client_id);
+      allow read, update: if isTechnician() || isCommercial();
+      allow read, write: if isAdmin();
+    }
+
+    match /pool_readings/{readingId} {
+      // App Cliente: leituras das piscinas da própria ficha (relatório da intervenção, RF-CLI03).
+      allow read: if isClient()
+        && isOwnClient(get(/databases/$(database)/documents/pools/$(resource.data.pool_id)).data.client_id);
+      allow create, read: if isTechnician();
+      allow read, write: if isAdmin();
+    }
+
+    match /tickets/{ticketId} {
+      // --- App Cliente (RF-CLI02, RF-CLI03). O client_id é o id da ficha, não o uid. ---
+      allow read: if isClient() && isOwnClient(resource.data.client_id);
+      allow create: if isClient()
+        && isOwnClient(request.resource.data.client_id)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.category in ['breakdown', 'quote', 'maintenance']
+        && get(/databases/$(database)/documents/pools/$(request.resource.data.pool_id)).data.client_id
+             == request.resource.data.client_id;
+      // Juntar uma avaria ao pedido aberto da piscina (D-20).
+      allow update: if isClient()
+        && isOwnClient(resource.data.client_id)
+        && resource.data.category == 'breakdown'
+        && resource.data.get('quote_status', 'awaiting_diagnosis') == 'awaiting_diagnosis'
+        && resource.data.status != 'responded'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['anomalies', 'photo_paths', 'description', 'priority', 'updated_at']);
+
+      // --- App Guimágua, técnico (RF-TEC04, D-20): só pedidos de avaria. ---
+      allow read: if isTechnician() && resource.data.category == 'breakdown';
+      // Avaria encontrada numa visita sua, em curso.
+      allow create: if isTechnician()
+        && request.resource.data.category == 'breakdown'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.quote_status == 'awaiting_diagnosis'
+        && request.resource.data.reported_by == request.auth.uid
+        && !request.resource.data.keys().hasAny(['diagnosis', 'quote_items'])
+        && isAssignedTo(request.resource.data.source_appointment_id)
+        && get(/databases/$(database)/documents/appointments/$(request.resource.data.source_appointment_id)).data.status == 'in_progress';
+      // Juntar avarias ao pedido aberto da piscina.
+      allow update: if isTechnician()
+        && resource.data.category == 'breakdown'
+        && resource.data.get('quote_status', 'awaiting_diagnosis') == 'awaiting_diagnosis'
+        && resource.data.status != 'responded'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['anomalies', 'photo_paths', 'description', 'priority', 'updated_at']);
+      // Diagnóstico e orçamento técnico (D-20, 3a–3c), numa visita atribuída ao técnico.
+      allow update: if isTechnician()
+        && resource.data.category == 'breakdown'
+        && resource.data.get('quote_status', 'awaiting_diagnosis') == 'awaiting_diagnosis'
+        && request.resource.data.quote_status in ['not_confirmed', 'ready', 'awaiting_supplier_prices']
+        && isAssignedTo(request.resource.data.diagnosis.appointment_id)
+        && (
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['diagnosis', 'quote_items', 'quote_status', 'updated_at'])
+          // 3a: avaria não confirmada → o pedido fica respondido com as notas do técnico.
+          || (request.resource.data.quote_status == 'not_confirmed'
+              && request.resource.data.status == 'responded'
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['diagnosis', 'quote_items', 'quote_status', 'status', 'response_message', 'responded_at', 'updated_at']))
+        );
+
+      allow read, update: if isCommercial();
+      allow read, write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+      // App Cliente: só soma 1 ao contador de clientes (na transação que cria a ficha).
+      allow update: if settingId == 'counters'
+        && isClient()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last_client_number', 'updated_at'])
+        && request.resource.data.last_client_number == resource.data.get('last_client_number', 0) + 1;
+    }
+
+    match /stock_movements/{movementId} {
+      allow read: if isTechnician() || isCommercial() || isAdmin();
+      allow create: if isTechnician() || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /users/{uid} {
+      // D-16: o próprio utilizador só pode pôr must_change_password a false (e o updated_at).
+      allow update: if request.auth != null
+      && request.auth.uid == uid
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['must_change_password', 'updated_at'])
+      && request.resource.data.must_change_password == false;
+    }
+  }
+}
