@@ -1,0 +1,86 @@
+// REGRAS DE REFERÊNCIA do Firebase Storage (D-09, D-13, D-20, D-21, D-24).
+// Não é publicada a partir daqui: o product owner publica as regras na consola do Firebase.
+// ATENÇÃO: esta versão foi MONTADA a 14/12/2026 a partir das decisões, dos blocos pedidos nos PR
+// (App Cliente #13 e #14) e do que o código lê e escreve. Não é uma cópia da consola.
+// Antes de a usar, comparar com o que está publicado; depois, manter aqui a versão publicada (PR chore/*).
+// Explicação: docs/03-dados/regras-storage.md
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profile() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasRole(role) {
+      return signedIn() && profile().role == role && profile().get('is_active', true) != false;
+    }
+
+    function isAdmin() { return hasRole('admin'); }
+    function isTechnician() { return hasRole('technician'); }
+    function isCommercial() { return hasRole('commercial'); }
+
+    function appointment(appointmentId) {
+      return firestore.get(/databases/(default)/documents/appointments/$(appointmentId)).data;
+    }
+
+    function ticket(ticketId) {
+      return firestore.get(/databases/(default)/documents/tickets/$(ticketId)).data;
+    }
+
+    // A ficha do cliente (clients/{id}) está ligada a esta conta.
+    function ownsClient(clientId) {
+      return signedIn()
+        && firestore.get(/databases/(default)/documents/clients/$(clientId)).data.get('user_id', null) == request.auth.uid;
+    }
+
+    function assignedTo(appointmentId) {
+      return appointment(appointmentId).tech_id == request.auth.uid;
+    }
+
+    // Fotografias comprimidas no dispositivo até 1,5 MB (RNF-COM01); 1,6 MB dá margem aos metadados.
+    function isPhoto() {
+      return request.resource.size < 1600000 && request.resource.contentType == 'image/jpeg';
+    }
+
+    function isSignature() {
+      return request.resource.size < 1600000 && request.resource.contentType == 'image/png';
+    }
+
+    // --- Intervenção: fotografias (before, after, extra_<epoch>) e assinatura (App Guimágua, técnico) ---
+    match /appointments/{appointmentId}/photos/{fileName} {
+      allow read: if isAdmin()
+        || (isTechnician() && assignedTo(appointmentId))
+        || ownsClient(appointment(appointmentId).client_id);   // relatório da App Cliente (RF-CLI03)
+      allow create, update: if isTechnician() && assignedTo(appointmentId)
+        && (fileName == 'signature.png' ? isSignature() : isPhoto());
+      allow delete: if isTechnician() && assignedTo(appointmentId);   // substituir ou retirar uma foto
+    }
+
+    // --- Vistoria comercial: foto do local e simulação escolhida (App Guimágua, comercial, D-21) ---
+    match /appointments/{appointmentId}/survey/{fileName} {
+      allow read: if isAdmin() || (isCommercial() && assignedTo(appointmentId));
+      allow create, update: if isCommercial() && assignedTo(appointmentId)
+        && fileName in ['site.jpg', 'simulation.jpg']
+        && isPhoto();
+    }
+
+    // --- Pedidos e avarias (App Cliente e App Guimágua, D-20) ---
+    // O ticket é gravado antes das fotografias, por isso a regra pode lê-lo.
+    match /tickets/{ticketId}/{fileName} {
+      allow read: if isAdmin()
+        || isTechnician()
+        || ownsClient(ticket(ticketId).client_id);
+      allow create, update: if isPhoto()
+        && (ownsClient(ticket(ticketId).client_id)
+            || (isTechnician() && ticket(ticketId).category == 'breakdown'));
+    }
+
+    // Tudo o resto fica fechado. O backoffice só lê (getDownloadURL) e nunca escreve.
+  }
+}
