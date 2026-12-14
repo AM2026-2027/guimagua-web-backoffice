@@ -5,7 +5,9 @@ import {
   appointmentStatusLabel,
   formatReading,
   poolTreatmentLabel,
+  readingSourceLabel,
   reportTypeLabel,
+  sensorCheckLabel,
   technicianInitials,
 } from '../utils/labels'
 import { isValidReading } from '../utils/readingValidation'
@@ -93,6 +95,17 @@ export default function ReportsTable({ reports }) {
                     <ReadingChip field="temperature_c" label="Temp." value={reading?.temperature_c} unit=" °C" />
                     <ReadingChip field="salinity_gl" label="Sal." value={reading?.salinity_gl} unit=" g/L" />
                   </div>
+                  {reading && (
+                    // Origem da leitura e comparação com o sensor no fecho (D-22).
+                    <p
+                      className={`mt-1 text-xs ${
+                        reading.telemetry_check?.status === 'mismatch' ? 'font-semibold text-amber-700' : 'text-slate-500'
+                      }`}
+                    >
+                      {readingSourceLabel(reading, report.technician?.name ?? report.tech_name)}
+                      {reading.telemetry_check ? ` · ${sensorCheckLabel(reading.telemetry_check)}` : ''}
+                    </p>
+                  )}
                   {!reading && report.notes && <p className="text-xs text-slate-600">{report.notes}</p>}
                   {!reading && !report.notes && <span className="text-xs text-slate-400">Sem leituras registadas</span>}
                 </td>

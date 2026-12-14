@@ -36,3 +36,23 @@ export function formatReading(value, maximumFractionDigits = 1) {
   if (!Number.isFinite(value)) return '—'
   return new Intl.NumberFormat('pt-PT', { maximumFractionDigits }).format(value)
 }
+
+/**
+ * Origem de uma leitura (decisão do product owner, D-22): "Manual · técnico" para as `pool_readings`
+ * (as antigas, sem `source`, também são manuais) e "Sensor" para a telemetria.
+ */
+export function readingSourceLabel(reading, techName) {
+  if (reading?.source && reading.source !== 'manual') return 'Sensor'
+  return techName ? `Manual · ${techName}` : 'Manual'
+}
+
+const SENSOR_METRIC_LABELS = { ph: 'pH', chlorine: 'cloro', temperature: 'temperatura', salinity: 'salinidade' }
+
+/** Resultado da comparação com o sensor no fecho (`telemetry_check`, D-22), em texto. */
+export function sensorCheckLabel(check) {
+  if (!check?.status) return '—'
+  if (check.status === 'ok') return 'Bate certo com o sensor'
+  if (check.status === 'unavailable') return 'Sensor sem dados recentes'
+  const metrics = (check.metrics ?? []).map((metric) => SENSOR_METRIC_LABELS[metric] ?? metric).join(', ')
+  return `Diferente do sensor${metrics ? ` (${metrics})` : ''}: possível avaria`
+}

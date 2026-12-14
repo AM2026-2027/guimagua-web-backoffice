@@ -96,6 +96,15 @@ export function formatDate(value) {
   return date ? DATE_FORMAT.format(date) : '—'
 }
 
+/**
+ * Origem de uma leitura (decisão do product owner, D-22): "Manual · técnico" para as `pool_readings`
+ * (as antigas, sem `source`, também são manuais) e "Sensor" para a telemetria.
+ */
+export function readingSourceLabel(reading, techName) {
+  if (reading?.source && reading.source !== 'manual') return 'Sensor'
+  return techName ? `Manual · ${techName}` : 'Manual'
+}
+
 export function formatDateTime(value) {
   const date = toDate(value)
   return date ? DATE_TIME_FORMAT.format(date) : '—'

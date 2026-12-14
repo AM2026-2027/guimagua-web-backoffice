@@ -27,7 +27,9 @@ export default function PoolReadingsCard({ reading, thresholds }) {
       {reading ? (
         <>
           <p className="mt-1 text-xs text-slate-500">
-            Registada em {formatTicketDateTime(reading.timestamp)}
+            Registada em {formatTicketDateTime(reading.timestamp)} ·{' '}
+            {/* Origem da leitura (D-22): as pool_readings são sempre manuais; a telemetria é "Sensor". */}
+            {reading.source && reading.source !== 'manual' ? 'Sensor' : 'Manual (técnico)'}
           </p>
           <dl className="mt-4 grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
             {metrics.map((metric) => (
