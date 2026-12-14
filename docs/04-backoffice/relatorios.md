@@ -17,7 +17,7 @@ Histórico e auditoria: intervenções concluídas, rota de cada colaborador e m
 | "Ver detalhe" | Abre o relatório da intervenção (abaixo) |
 | CSV | As linhas da página |
 
-**Relatório da intervenção** (`InterventionDetail`, numa janela modal): cliente e piscina, técnico (ou comercial), estado, check-in com o atraso face à hora marcada (destacado acima de 15 min), o aviso "O técnico reportou uma anomalia nesta intervenção."; as leituras dessa visita; os consumíveis (nome, quantidade, unidade); a checklist; as notas (ver P-08); o **número** de fotografias registadas. Nas vistorias comerciais, em vez das leituras e consumíveis: tipo de projeto, forma da piscina, medidas aproximadas, o que o cliente pretende, e as imagens da foto do local e da simulação (D-21). **"Imprimir / Guardar PDF"** abre o relatório numa janela própria e chama a impressão do browser (D-24); na vistoria, a impressão leva só o texto do levantamento ("Registada", "Guardada").
+**Relatório da intervenção** (`InterventionDetail`, numa janela modal): cliente e piscina, técnico (ou comercial), estado, check-in com o atraso face à hora marcada (destacado acima de 15 min), o aviso "O técnico reportou uma anomalia nesta intervenção."; as leituras dessa visita; os consumíveis (nome, quantidade, unidade); a checklist; as "Notas do técnico" (`tech_notes`, escritas na App Guimágua) e as "Notas do agendamento" (`notes`, escritas no backoffice), com "—" quando estão vazias (P-08, resolvida); o **número** de fotografias registadas. Nas vistorias comerciais, em vez das leituras e consumíveis: tipo de projeto, forma da piscina, medidas aproximadas, o que o cliente pretende, e as imagens da foto do local e da simulação (D-21). **"Imprimir / Guardar PDF"** abre o relatório numa janela própria e chama a impressão do browser (D-24); na vistoria, a impressão leva só o texto do levantamento ("Registada", "Guardada").
 
 ## Separador Rotas da equipa
 
@@ -50,5 +50,4 @@ Período, tipo ("Entradas e saídas", "Só entradas", "Só saídas") e pesquisa.
 - O PDF não é guardado (D-24): imprime-se quando é preciso. O contador "PDF disponíveis" e a coluna do CSV ficam sempre vazios (P-03).
 - Não há histórico das alterações aos equipamentos da piscina (RF-WEB07).
 - Nas manutenções e reparações, as fotografias e a assinatura não se veem no backoffice (só o número); veem-se no relatório da App Cliente.
-- **P-08:** "Notas do técnico" mostra as notas do agendamento (`notes`) em vez das do técnico (`tech_notes`).
-- A P-07 ainda não foi testada com login (fica para o teste final).
+- A P-07 e a P-08 ainda não foram testadas com login (fica para o teste final).
