@@ -5,7 +5,7 @@ import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '../../../shared/components/uiC
 import StatusPill from './StatusPill'
 import SurveyDetails from './SurveyDetails'
 import { checkinDelayMinutes, formatDateTime } from '../utils/dates'
-import { checklistEntries } from '../utils/interventions'
+import { checklistEntries, noteText } from '../utils/interventions'
 import { formatNumber } from '../utils/labels'
 import { buildInterventionPrintHtml } from '../utils/printReport'
 import { isSurvey } from '../utils/survey'
@@ -20,7 +20,7 @@ function Section({ title, children }) {
 }
 
 /**
- * Detalhe de uma intervenção (US10): dados, leituras, checklist, consumíveis e notas.
+ * Detalhe de uma intervenção (US10): dados, leituras, checklist, consumíveis, notas do técnico e notas do agendamento.
  * "Imprimir / Guardar PDF" abre o relatório numa janela própria e usa a impressão do browser
  * (fase 1 do RF-WEB08, sem dependências nem Storage).
  * Nas vistorias comerciais (D-21) mostra o levantamento, a foto do local e a simulação, em vez de leituras e consumíveis.
@@ -155,8 +155,13 @@ export default function InterventionDetail({ intervention, detail, onClose }) {
           )}
         </Section>
 
+        {/* P-08: as notas do técnico vêm de `tech_notes` (App Guimágua); `notes` são as do agendamento. */}
         <Section title="Notas do técnico">
-          <p className="whitespace-pre-line text-sm text-slate-700">{intervention.notes || '—'}</p>
+          <p className="whitespace-pre-line text-sm text-slate-700">{noteText(intervention.tech_notes) ?? '—'}</p>
+        </Section>
+
+        <Section title="Notas do agendamento">
+          <p className="whitespace-pre-line text-sm text-slate-700">{noteText(intervention.notes) ?? '—'}</p>
         </Section>
 
         {!survey && (

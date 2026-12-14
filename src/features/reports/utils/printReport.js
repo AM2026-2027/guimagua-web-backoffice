@@ -1,6 +1,6 @@
 import { appointmentStatusLabel, formatNumber } from './labels'
 import { checkinDelayMinutes, formatDateTime } from './dates'
-import { checklistEntries } from './interventions'
+import { checklistEntries, noteText } from './interventions'
 import { formatDimensions, getSurvey, getSurveyPhotoPaths, isSurvey, poolShapeLabel, projectTypeLabel } from './survey'
 
 function escapeHtml(value) {
@@ -57,6 +57,7 @@ export function buildInterventionPrintHtml({ intervention, readings, consumables
   h1 { color: #0B4F6C; margin: 0 0 4px; font-size: 22px; }
   h2 { color: #0B4F6C; font-size: 15px; margin: 24px 0 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
   .muted { color: #64748b; }
+  p.notes { white-space: pre-line; font-size: 13px; }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
   th, td { text-align: left; padding: 4px 8px; vertical-align: top; }
   table.info th { width: 30%; color: #475569; font-weight: 600; }
@@ -79,7 +80,8 @@ export function buildInterventionPrintHtml({ intervention, readings, consumables
   ${survey ? `<h2>Vistoria comercial</h2>${surveyHtml}` : `<h2>Leituras físico-químicas</h2>${readingsHtml}`}
   <h2>Checklist</h2>${checklistHtml}
   ${survey ? '' : `<h2>Consumíveis usados</h2>${consumablesHtml}`}
-  <h2>Notas do técnico</h2><p>${escapeHtml(intervention.notes || '—')}</p>
+  <h2>Notas do técnico</h2><p class="notes">${escapeHtml(noteText(intervention.tech_notes) ?? '—')}</p>
+  <h2>Notas do agendamento</h2><p class="notes">${escapeHtml(noteText(intervention.notes) ?? '—')}</p>
   <footer>Documento gerado no backoffice Guimágua.</footer>
 </body></html>`
 }

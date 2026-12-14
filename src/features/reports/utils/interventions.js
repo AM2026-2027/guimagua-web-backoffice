@@ -35,6 +35,16 @@ export function toInterventionDetail(report) {
   }
 }
 
+/**
+ * Texto de uma nota (`tech_notes` ou `notes`) sem espaços nas pontas, ou `null` se estiver vazia ou não for texto.
+ * P-08: `tech_notes` são as notas que o técnico escreve na App Guimágua; `notes` são as do agendamento (backoffice).
+ */
+export function noteText(value) {
+  if (typeof value !== 'string') return null
+  const text = value.trim()
+  return text.length > 0 ? text : null
+}
+
 /** Checklist `map<string, boolean>` → lista ordenada pela ordem de inserção. */
 export function checklistEntries(checklistResults) {
   if (!checklistResults || typeof checklistResults !== 'object') return []
