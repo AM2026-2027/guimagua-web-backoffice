@@ -134,7 +134,10 @@ export default function AppointmentFormModal({
 
     setSaving(true)
     try {
-      const payload = isReschedule ? toReschedulePayload(form, interval) : toCreatePayload(form, interval)
+      const snapshot = { service, technician: selectedStaff, appointment }
+      const payload = isReschedule
+        ? toReschedulePayload(form, interval, snapshot)
+        : toCreatePayload(form, interval, snapshot)
       const saved = await onSubmit(payload)
       // Se falhou (ex.: conflito detetado só na nova leitura), atualiza a disponibilidade mostrada.
       if (!saved) context.refreshDay()

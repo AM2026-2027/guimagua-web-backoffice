@@ -106,13 +106,33 @@ export function validateAppointmentForm(form, { service, interval = null, now = 
   return errors
 }
 
+/**
+ * Nome e preço do serviço no momento da marcação (RF-CLI03): a App Cliente não lê `services`, e o relatório
+ * da intervenção mostra o preço que se aplicou, mesmo que a tabela mude depois. Preço com IVA incluído (D-20).
+ */
+export function serviceSnapshot(service) {
+  if (!service) return {}
+  const price = Number(service.base_price)
+  return {
+    ...(service.name ? { service_name: service.name } : {}),
+    ...(service.base_price != null && Number.isFinite(price) && price >= 0 ? { service_price: price } : {}),
+  }
+}
+
+/** Nome do colaborador, para a App Cliente o mostrar sem ler `users`. */
+export function technicianSnapshot(technician) {
+  return technician?.name ? { tech_name: technician.name } : {}
+}
+
 /** Dados a gravar num agendamento novo. O estado, os campos da App e os timestamps são do serviço. */
-export function toCreatePayload(form, interval) {
+export function toCreatePayload(form, interval, { service = null, technician = null } = {}) {
   return {
     client_id: form.client_id,
     pool_id: form.pool_id,
     service_id: form.service_id,
+    ...serviceSnapshot(service),
     tech_id: form.tech_id,
+    ...technicianSnapshot(technician),
     date: interval.start,
     end_date: interval.end,
     notes: form.notes.trim(),
@@ -121,10 +141,15 @@ export function toCreatePayload(form, interval) {
   }
 }
 
-/** Dados a gravar ao reagendar: só o início, o fim previsto, o colaborador e as notas. */
-export function toReschedulePayload(form, interval) {
+/**
+ * Dados a gravar ao reagendar: o início, o fim previsto, o colaborador (e o seu nome) e as notas.
+ * O serviço não muda; um agendamento antigo, ainda sem `service_name`, recebe aqui o nome e o preço.
+ */
+export function toReschedulePayload(form, interval, { service = null, technician = null, appointment = null } = {}) {
   return {
     tech_id: form.tech_id,
+    ...technicianSnapshot(technician),
+    ...(appointment && !appointment.service_name ? serviceSnapshot(service) : {}),
     date: interval.start,
     end_date: interval.end,
     notes: form.notes.trim(),
