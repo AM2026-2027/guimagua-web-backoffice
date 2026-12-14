@@ -17,7 +17,7 @@ Histórico e auditoria: intervenções concluídas, rota de cada colaborador e m
 | "Ver detalhe" | Abre o relatório da intervenção (abaixo) |
 | CSV | As linhas da página |
 
-**Relatório da intervenção** (`InterventionDetail`): cliente, piscina, serviço, técnico, data, check-in; leituras (com a origem: técnico ou sensor); checklist; produtos gastos (nome, quantidade, unidade); notas; fotografias "Antes", "Depois", extra e assinatura (do Storage); nas vistorias comerciais, o tipo de projeto, a forma, as medidas, o que o cliente pretende, a foto do local e a simulação (D-21). **"Imprimir / Guardar PDF"** abre o relatório numa janela própria e chama a impressão do browser (D-24).
+**Relatório da intervenção** (`InterventionDetail`, numa janela modal): cliente e piscina, técnico (ou comercial), estado, check-in com o atraso face à hora marcada (destacado acima de 15 min), o aviso "O técnico reportou uma anomalia nesta intervenção."; as leituras dessa visita; os consumíveis (nome, quantidade, unidade); a checklist; as notas (ver P-08); o **número** de fotografias registadas. Nas vistorias comerciais, em vez das leituras e consumíveis: tipo de projeto, forma da piscina, medidas aproximadas, o que o cliente pretende, e as imagens da foto do local e da simulação (D-21). **"Imprimir / Guardar PDF"** abre o relatório numa janela própria e chama a impressão do browser (D-24); na vistoria, a impressão leva só o texto do levantamento ("Registada", "Guardada").
 
 ## Separador Rotas da equipa
 
@@ -33,7 +33,7 @@ Período, tipo ("Entradas e saídas", "Só entradas", "Só saídas") e pesquisa.
 |---|---|---|
 | Lista | `appointments where status == completed`, período em `date` (+ `tech_id`, + `service_id in`) `orderBy date desc` | `status`+`date` e variantes (já existem) |
 | Contagens | `getCountFromServer` com os mesmos filtros; `pool_readings` no período | |
-| Detalhe | `pool_readings where appointment_id ==`; `consumables` por id (blocos de 30); `getDownloadURL` das fotografias | Simples |
+| Detalhe | `pool_readings where appointment_id ==`; `consumables` por id (blocos de 30); `getDownloadURL` da foto do local e da simulação (vistorias) | Simples |
 | Rota | `appointments where tech_id ==`, dia em `date`, `orderBy date asc`; `pools` e `clients` por id | `tech_id`+`date` (já existe) |
 | Movimentos | `stock_movements`, período em `created_at` (+ `type ==`) `orderBy created_at desc limit 25` | **`type`+`created_at`↓: criar na consola** (sem ele, os filtros "Só entradas" e "Só saídas" falham) |
 | Referências | `users` (técnicos e comerciais) e `services`, lidos só ao abrir Rotas ou Stock | |
@@ -49,4 +49,6 @@ Período, tipo ("Entradas e saídas", "Só entradas", "Só saídas") e pesquisa.
 
 - O PDF não é guardado (D-24): imprime-se quando é preciso. O contador "PDF disponíveis" e a coluna do CSV ficam sempre vazios (P-03).
 - Não há histórico das alterações aos equipamentos da piscina (RF-WEB07).
+- Nas manutenções e reparações, as fotografias e a assinatura não se veem no backoffice (só o número); veem-se no relatório da App Cliente.
+- **P-08:** "Notas do técnico" mostra as notas do agendamento (`notes`) em vez das do técnico (`tech_notes`).
 - A P-07 ainda não foi testada com login (fica para o teste final).

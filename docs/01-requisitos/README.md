@@ -21,7 +21,7 @@ Os requisitos são os da **1.ª entrega** (relatório `PWADM_2026AM_Grupo01_entr
 
 | Componente | RF | RNF | Notas |
 |---|---|---|---|
-| Backoffice Web | RF-WEB01 a RF-WEB08 | RNF-WEB01, RNF-WEB02 | Oito módulos, todos implementados; o RF-WEB08 passou à impressão do browser e ao PDF da App Cliente |
+| Backoffice Web | RF-WEB01 a RF-WEB08 | RNF-WEB01, RNF-WEB02 | Oito módulos; os Relatórios têm o detalhe imprimível, as rotas e o stock (P-07 resolvida); o RF-WEB08 passou ao PDF da App Cliente |
 | App Cliente | RF-CLI01 a RF-CLI03 | RNF-CLI01 | Os três RF implementados; a privacidade depende da plataforma |
 | App Guimágua (técnico) | RF-TEC01 a RF-TEC04 | RNF-TEC01, RNF-TEC02 | Fecho atómico e offline; check-in sem localização |
 | App Guimágua (comercial) | RF-COM01 a RF-COM03 | RNF-COM01 | Vistoria com simulação por IA (D-21) |

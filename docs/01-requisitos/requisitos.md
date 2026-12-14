@@ -111,27 +111,34 @@ Abreviaturas: **BO** Backoffice Web · **AG** App Guimágua · **AC** App Client
 
 > Centralizar o histórico de rotas dos colaboradores, relatórios de intervenção e alterações aos equipamentos da piscina.
 
-**Implementado (módulo `reports`, três separadores):**
-- **Intervenções:** lista das intervenções concluídas por período, tipo e técnico, com pesquisa, contadores, as leituras de cada visita e exportação CSV; "Ver detalhe" abre o relatório (leituras com a origem, checklist, produtos, notas, fotografias, assinatura e, nas vistorias, a foto do local e a simulação), com "Imprimir / Guardar PDF".
-- **Rotas da equipa:** as visitas de um colaborador num dia, com a hora do check-in e o atraso face à hora marcada.
-- **Movimentos de stock:** entradas e saídas com a origem (stock inicial, ajuste, intervenção), o motivo e o stock antes e depois.
+**Implementado e visível:**
+- **Relatórios (`reports`), em três separadores:**
+  - **Intervenções:** lista das intervenções concluídas por período (desde / até), tipo de intervenção (manutenção, reparação, vistoria comercial) e técnico, com pesquisa na página, linhas por página, contadores (intervenções concluídas, PDF disponíveis, leituras físico-químicas), as leituras de cada visita com os valores fora do intervalo destacados, e exportação CSV. "Ver detalhe" abre a intervenção: leituras, consumíveis usados, checklist, notas, check-in e atraso, anomalia reportada e, nas vistorias comerciais, o levantamento com a foto do local e a simulação (D-21); "Imprimir / Guardar PDF" abre o relatório numa janela própria (RF-WEB08).
+  - **Rotas da equipa:** as visitas de um colaborador num dia, por ordem de hora, com o check-in e o atraso, e exportação CSV.
+  - **Movimentos de stock:** o registo `stock_movements` (entradas e saídas, origem, stock antes e depois, quem fez o ajuste), por período e tipo, com pesquisa, "Carregar mais" e exportação CSV.
 - Na ficha do cliente, a atividade de cada piscina; no `team`, a atividade de cada colaborador; no detalhe de um pedido, o histórico das visitas da piscina.
+- Os movimentos de stock são gravados (`stock_movements`) em cada ajuste e em cada fecho.
 
-**Nota (P-07):** entre 27/11 e 14/12/2026, só a lista esteve visível, porque o PR #59 substituiu a página e o serviço do PR #55. O PR #122 voltou a ligar o detalhe, as rotas e o stock.
+**Problema P-07 (resolvido a 14/12/2026):** o detalhe, a impressão, a rota do dia e os movimentos de stock do PR #55 (e a vistoria do #84) ficaram sem ligação quando o PR #59 substituiu a `ReportsPage.jsx` e o `reportsService.js`. O PR #122 voltou a ligá-los, em separadores, mantendo a lista do #59.
 
-**Limitações:** as **alterações aos equipamentos da piscina não têm histórico**: a ficha guarda só o estado atual e o `updated_at`. A App Guimágua também não atualiza os equipamentos no fecho (critério da US02 e da US08).
-**Evidência:** `src/features/reports/`, `reportsService.js` · BO #55, #59, #84, #122.
+**Limitações:**
+- No detalhe de uma manutenção ou reparação, o backoffice mostra só **quantas** fotografias há; as fotografias da intervenção e a assinatura não se veem no backoffice (veem-se no relatório da App Cliente). Nas vistorias, a foto do local e a simulação veem-se.
+- O filtro por tipo nos Movimentos de stock precisa do índice #16 ([`03-dados/indices.md`](../03-dados/indices.md)).
+- **P-08:** em "Notas do técnico", o detalhe e a impressão mostram as notas do agendamento (`notes`) em vez das notas do técnico (`tech_notes`).
+- As **alterações aos equipamentos da piscina não têm histórico**: a ficha guarda só o estado atual e o `updated_at`. A App Guimágua também não atualiza os equipamentos no fecho (critério da US02 e da US08).
+
+**Evidência:** `src/features/reports/pages/` (`ReportsPage`, `InterventionsPanel`, `RoutesPanel`, `StockMovementsPanel`), `InterventionDetail.jsx`, `reportsService.js` · BO #55, #59, #84, #122.
 
 ### RF-WEB08 · Geração de PDFs ⛔
 
 > Compilar os dados das intervenções concluídas num relatório PDF timbrado, armazená-lo no Google Drive e guardar o link no Firestore para a App Cliente.
 
 **Substituído (D-09, D-24):** não há Google Drive nem PDF guardado.
-- O backoffice abre o relatório da intervenção numa janela própria e usa a impressão do browser, onde se pode "Guardar como PDF".
-- A App Cliente gera o PDF no telemóvel a partir dos mesmos dados (RF-CLI03).
+- A App Cliente gera o PDF no telemóvel a partir dos dados da visita (RF-CLI03). **Funciona.**
+- O backoffice abre o relatório da intervenção numa janela própria e usa a impressão do browser ("Imprimir / Guardar PDF", no detalhe dos Relatórios, RF-WEB07). Imprime da mesma forma o orçamento técnico e a agenda do dia.
 - `appointments.report_pdf_path` fica sempre `null` (pendente P-03: as indicações "PDF disponível" do backoffice ficam desatualizadas).
 
-**Evidência:** BO `src/features/reports/utils/printReport.js`, `InterventionDetail.jsx` · BO #55, #122 · AC `PdfReportExporter` · AC #14.
+**Evidência:** AC `PdfReportExporter` · AC #14; BO `printReport.js`, `InterventionDetail.jsx` · BO #55, #122.
 
 ### RNF-WEB01 · Stack e UI/UX ✅
 
@@ -255,7 +262,8 @@ Checklist estrutural do serviço de vistoria (definida no catálogo) e dados da 
 **Implementado:** uma **foto do local** (substituível) e a **simulação por IA** da piscina pretendida nesse espaço, para mostrar ao cliente (até 5 por vistoria); notas de texto (até 2000 caracteres).
 **Alterações:** D-21 (simulação com o Firebase AI Logic, única exceção às quotas gratuitas).
 **Limitações:** uma só foto do local; sem notas de voz.
-**Evidência:** `FirebaseSimulationGenerator`, `ui/survey/` · AG #15 · BO #84, #122 (vistoria no detalhe dos Relatórios).
+**No backoffice:** a foto do local, a simulação e o levantamento veem-se no detalhe da vistoria, nos Relatórios (BO #84, ligado no #122).
+**Evidência:** `FirebaseSimulationGenerator`, `ui/survey/` · AG #15 · BO #84, #122.
 
 ### RNF-COM01 · Otimização Multimédia Automática ✅
 

@@ -191,7 +191,7 @@ sequenceDiagram
     AG->>FS: update appointments/{id} photo_paths, survey.simulations_generated (increment)
     Com->>AG: Concluir vistoria
     AG->>FS: update status: completed
-    FS-->>BO: Relatórios › Ver detalhe mostra a vistoria com as duas imagens
+    FS-->>BO: a vistoria concluída aparece nos Relatórios; o detalhe mostra o levantamento, a foto do local e a simulação
 ```
 
 ## 8. Relatório e PDF na App Cliente (D-23, D-24)
