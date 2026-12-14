@@ -47,6 +47,8 @@ src/
 
 **Verificação de ligações:** depois da P-07, convém confirmar antes de cada entrega que todos os ficheiros de `src/features/` são alcançados a partir de `src/main.jsx`. O build não falha com ficheiros soltos, porque não entram no pacote. A 14/12/2026 só `shared/components/ModulePlaceholder.jsx` está solto (já não é usado).
 
+**Desvio conhecido das camadas:** `features/tickets/components/TicketPhoto.jsx` importa `getTicketPhotoUrl` diretamente de `services/ticketPhotosService.js`, quando um componente só devia receber dados de um hook. Não afeta o funcionamento; corrige-se passando a leitura do URL para um hook do módulo `tickets` (grupo A).
+
 Tamanho a 14/12/2026 (ficheiros / linhas): agenda 46 / 4755, tickets 35 / 3312, clients 26 / 2727, reports 36 / 2318, dashboard 14 / 1974, services-catalog 16 / 1622, team 15 / 1410, inventory 13 / 1252, auth 8 / 305.
 
 ## Rotas e acesso

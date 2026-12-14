@@ -43,13 +43,17 @@ flowchart LR
 | Ver as regras de segurança, índices e custos | [`03-dados/`](03-dados/README.md) |
 | Trabalhar num módulo do backoffice | [`modulos.md`](modulos.md) e o `AGENTS.md` do repositório |
 | Ver um módulo do backoffice ou uma app | [`04-backoffice/`](04-backoffice/README.md), [`05-app-cliente/`](05-app-cliente/README.md), [`06-app-guimagua/`](06-app-guimagua/README.md), [`07-simulador/`](07-simulador/README.md) |
+| Perceber o produto e os termos | [`00-visao-geral/`](00-visao-geral/README.md) |
+| Preparar o ambiente, publicar, tratar segredos | [`08-operacao/`](08-operacao/README.md) |
+| Testar o sistema completo | [`09-testes/teste-final.md`](09-testes/teste-final.md) |
+| Usar o sistema (por perfil) | [`10-manuais/`](10-manuais/README.md) |
 | Ver as specs originais do Trello | [`_arquivo/`](_arquivo/README.md) |
 
 ## Estrutura
 
 | Pasta | Conteúdo | Estado |
 |---|---|---|
-| `00-visao-geral/` | Produto, perfis de utilizador, glossário (PT ↔ campos), estado do projeto, histórico das entregas | Em preparação |
+| [`00-visao-geral/`](00-visao-geral/README.md) | Produto, componentes, perfis, glossário (PT ↔ campos), estado do projeto, histórico | ✅ |
 | [`01-requisitos/`](01-requisitos/README.md) | Cada RF e RNF da 1.ª entrega com o estado final, a evidência (código, PR, testes) e o que mudou por decisão; matriz de rastreabilidade | ✅ |
 | [`02-arquitetura/`](02-arquitetura/README.md) | C4, arquitetura de cada componente, diagramas de sequência e de estados atualizados | ✅ |
 | [`03-dados/`](03-dados/README.md) | Validações, regras do Firestore e do Storage, índices, ficheiros, quotas e custos | ✅ |
@@ -57,9 +61,9 @@ flowchart LR
 | [`05-app-cliente/`](05-app-cliente/README.md) | Ecrãs, regras, dados, testes e protótipos da App Cliente | ✅ |
 | [`06-app-guimagua/`](06-app-guimagua/README.md) | Perfis técnico e comercial da App Guimágua: ecrãs, regras, dados, offline, testes | ✅ |
 | [`07-simulador/`](07-simulador/README.md) | Configuração, comandos, cenários forçados, registos e testes do simulador | ✅ |
-| `08-operacao/` | Configuração do Firebase, variáveis, deploy, publicação de regras, Git e CI, segredos | Em preparação |
-| `09-testes/` | Testes automáticos e guião do teste completo final | Em preparação |
-| `10-manuais/` | Manuais de utilizador: admin, técnico, comercial, cliente | Em preparação |
+| [`08-operacao/`](08-operacao/README.md) | Ambiente, configuração e segredos, Git e CI, publicação do backoffice, das regras e dos índices, custos, problemas comuns | ✅ |
+| [`09-testes/`](09-testes/README.md) | Testes automáticos e [guião do teste final](09-testes/teste-final.md) | ✅ |
+| [`10-manuais/`](10-manuais/README.md) | Manuais de utilizador: administrador, técnico, comercial, cliente | ✅ |
 | [`modelo-dados.md`](modelo-dados.md) | Modelo de dados oficial | ✅ |
 | [`decisoes.md`](decisoes.md) | Decisões D-01 a D-27, pendentes e ações no GitHub | ✅ |
 | [`modulos.md`](modulos.md) | Mapa dos módulos do backoffice para planear trabalho | ✅ |

@@ -6,26 +6,28 @@ Atua como Engenheiro Frontend Sénior. Em caso de conflito entre este ficheiro e
 ## 1. Contexto do produto
 
 - **Guimágua**: empresa de construção, remodelação e manutenção de piscinas.
-- **Ecossistema**: este **Backoffice Web** (gestão interna, acesso só para `admin`) + **App Cliente** e **App Guimágua** (perfis técnico e comercial), ambas Android/Kotlin noutro repositório. Todos partilham o **mesmo projeto Firebase** (Auth + Cloud Firestore).
+- **Ecossistema**: este **Backoffice Web** (gestão interna, acesso só para `admin`) + **App Cliente** e **App Guimágua** (perfis técnico e comercial), ambas Android/Kotlin noutro repositório. Todos partilham o **mesmo projeto Firebase** (Auth, Cloud Firestore, Storage).
 - **Não existe portal web para clientes.** Não implementar landing page, registo de clientes nem áreas de cliente na web. O material em `docs/_arquivo/trello/_fora-de-ambito/` é só referência visual.
-- Documentação: `docs/README.md` (índice), `docs/modulos.md` (mapa módulo → requisitos, protótipos, specs), `docs/modelo-dados.md` (modelo de dados oficial), `docs/decisoes.md` (decisões tomadas e pendentes).
+- Documentação: `docs/README.md` (índice), `docs/modulos.md` (mapa módulo → documento, protótipos, requisitos), `docs/modelo-dados.md` (modelo de dados oficial), `docs/decisoes.md` (decisões tomadas e pendentes).
 - **Precedência:** `AGENTS.md` > `docs/decisoes.md` > `docs/modelo-dados.md` > specs dos cards e protótipos. Os cards do Trello são anteriores às decisões; quando contradizem uma decisão (ex.: a spec do `team` diz que as contas se criam na consola), prevalece a decisão.
 
 ## 2. O que já existe na `main` (ler antes de propor)
 
-- Configuração e constantes: `src/config/firebase.js`, `src/constants/roles.js`, `src/constants/modules.js`.
-- Serviços: `src/services/authService.js`, `src/services/userService.js` (`users/{uid}` com `{ name, email, role, is_active }`).
-- Autenticação e RBAC: `src/features/auth/` (`AuthContext.js`, `AuthProvider.jsx`, `useAuth.js`, `RequireAuth.jsx`, `RequireRole.jsx`, `AuthForm.jsx`, `AuthPage.jsx`). Roles: `admin`, `client`, `technician`, `commercial`; o backoffice é restrito a `admin`.
-- Layout e partilhados: `src/layout/{MainLayout,Sidebar,Header,Footer}.jsx`, `src/shared/components/{LoadingSpinner,ErrorAlert,MessagePage,ModulePlaceholder}.jsx`, `src/styles/base.css`.
-- Rotas em `src/App.jsx`: os 8 módulos (`/dashboard`, `/tickets`, `/agenda`, `/clients`, `/team`, `/services`, `/inventory`, `/reports`), `/auth`, `/sem-acesso` (403) e `*` (404).
-- Cada módulo já tem a página de entrada `src/features/<modulo>/pages/<Nome>Page.jsx` (com `ModulePlaceholder`, ou uma saudação no caso do dashboard), já ligada à rota. A implementação substitui o conteúdo dessa página; não se cria uma rota nova. No módulo `services-catalog` a página é `ServicesPage.jsx`.
-- Variáveis de ambiente: `.env.local` (não versionado) com as chaves `VITE_FIREBASE_*` listadas em `.env.example`.
+Os oito módulos estão implementados e publicados em https://guimagua-app.web.app. Trabalho novo é, quase sempre, alterar um módulo existente: ler primeiro o documento dele em `docs/04-backoffice/`.
+
+- Configuração: `src/config/firebase.js` (app, Auth, Firestore e a instância secundária do Auth `secondaryAuth`, usada só pelo `team`, D-08/D-16; o Storage obtém-se nos serviços com `getStorage(db.app)`); `src/constants/roles.js`, `src/constants/modules.js` (menu).
+- Serviços (`src/services/`): `authService.js`, `userService.js` (inclui as extensões do `team`), `dashboardService.js`, `ticketsService.js`, `ticketPhotosService.js`, `agendaService.js`, `reportsService.js`, `clientsService.js`, `servicesCatalogService.js`, `inventoryService.js`.
+- Autenticação e RBAC: `src/features/auth/` (`AuthProvider`, `useAuth`, `RequireAuth`, `RequireRole`, `AuthPage`). Roles: `admin`, `client`, `technician`, `commercial`; o backoffice é restrito a `admin`.
+- Layout e partilhados: `src/layout/{MainLayout,Sidebar,Header,Footer}.jsx`; `src/shared/components/` (`LoadingSpinner`, `ErrorAlert`, `MessagePage`, `Modal`, `ConfirmDialog`, `FormField`, `Notice`, `StatusBadge`, `uiClasses.js`). O `ModulePlaceholder.jsx` já não é usado.
+- Rotas em `src/App.jsx`: os 8 módulos (`/dashboard`, `/tickets`, `/agenda`, `/clients`, `/team`, `/services`, `/inventory`, `/reports`), `/auth`, `/sem-acesso` (403) e `*` (404). Os módulos usam parâmetros de URL (ex.: `/reports?tab=routes`, `/agenda?view=week`) em vez de rotas novas.
+- Variáveis de ambiente: `.env.local` (não versionado) com as chaves `VITE_FIREBASE_*` e `VITE_STAFF_EMAIL_BASE` listadas em `.env.example`.
+- Documentação: `docs/README.md` (índice), `docs/04-backoffice/<modulo>.md` (comportamento, consultas, limitações), `docs/03-dados/` (regras, índices, validações), `docs/08-operacao/` (ambiente e publicação), `docs/09-testes/teste-final.md`.
 
 ## 3. Grupos, branches e fronteiras
 
 | Grupo | Branch de integração | Módulos (pasta em `src/features/`) | Serviços que pode editar (`src/services/`) |
 |---|---|---|---|
-| A | `grupo-a` | `dashboard`, `tickets`, `agenda`, `reports` | `dashboardService.js`, `ticketsService.js`, `agendaService.js`, `reportsService.js` |
+| A | `grupo-a` | `dashboard`, `tickets`, `agenda`, `reports` | `dashboardService.js`, `ticketsService.js`, `ticketPhotosService.js`, `agendaService.js`, `reportsService.js` |
 | B | `grupo-b` | `clients`, `team`, `services-catalog`, `inventory` | `clientsService.js`, `servicesCatalogService.js`, `inventoryService.js` e extensões em `userService.js` |
 
 **Fluxo Git:** `feat/<a|b>-<modulo>` → PR para `grupo-<a|b>` → aprovação → PR de `grupo-<a|b>` para `main`.
@@ -48,7 +50,7 @@ Atua como Engenheiro Frontend Sénior. Em caso de conflito entre este ficheiro e
 
 ## 4. Modelo de dados
 
-- A fonte de verdade é `docs/modelo-dados.md`, alinhado com a App Android: `users`, `clients`, `pools`, `services`, `consumables`, `appointments`, `tickets`, `pool_readings` e `settings` (limiares de alerta).
+- A fonte de verdade é `docs/modelo-dados.md`, alinhado com as apps Android: `users`, `clients`, `pools`, `services`, `consumables`, `stock_movements`, `appointments`, `tickets`, `pool_readings`, `pool_telemetry` e `settings` (limiares de alerta e contadores).
 - O modelo de dados **prevalece** sobre nomes antigos que aparecem nas specs dos cards (`agenda_events`, `services_catalog`, `inventory` como coleção, dados da piscina dentro de `clients`, nomes em português do dicionário de dados).
 - As **regras de validação** (regex de email, telefone +351, NIF, intervalos de pH, cloro e temperatura, matrícula) estão em `docs/03-dados/validacoes.md` (origem: o dicionário de dados da 1.ª fase, em `docs/_arquivo/trello/02-arquitetura-e-dados/dicionario-dados/`).
 - Campos: inglês, `snake_case`. Campos novos só podem ser **acrescentados** (nunca renomear nem remover campos existentes) e têm de aparecer no plano marcados como "campo novo — validar com a equipa Android".
@@ -76,7 +78,7 @@ Atua como Engenheiro Frontend Sénior. Em caso de conflito entre este ficheiro e
    - Nunca contornar `RequireAuth` ou `RequireRole`.
    - Em `team`, o administrador autenticado não pode alterar o próprio `role` nem desativar a própria conta.
    - **Contas de técnicos e comerciais:** o backoffice tem uma única conta `admin`, que o `team` não cria nem edita. As contas de técnicos e comerciais criam-se só no módulo `team`, seguindo o fluxo da D-08, com as alterações da D-16: instância secundária do Auth, palavra-passe temporária mostrada uma única vez ao admin e nunca guardada, e `must_change_password: true`. A reposição envia o link para o email da conta. Em mais nenhum sítio se criam contas.
-   - **Ficheiros (fotos, PDFs):** só no Firebase Storage (disponível com o plano Blaze, D-14), nos caminhos da D-09; nunca no Google Drive. O Firestore guarda caminhos, não URLs. O `getStorage` entra em `src/config/firebase.js` no primeiro módulo que precisar dele, com a regra de revisão da D-09.
+   - **Ficheiros (fotos, PDFs):** só no Firebase Storage (disponível com o plano Blaze, D-14), nos caminhos da D-09; nunca no Google Drive. O Firestore guarda caminhos, não URLs. O Storage obtém-se no próprio serviço com `getStorage(db.app)` (como em `reportsService.js` e `ticketPhotosService.js`); as fotografias mostram-se com `getDownloadURL`.
 7. **Identidade visual:**
    - Usar as classes `bg-primary`, `text-primary`, `hover:bg-primary-dark` e `bg-background` em vez de cores hexadecimais soltas: primária `#0B4F6C`, primária escura `#083B51`, fundo `#F4F7F9`, cartões brancos com borda subtil (`border-slate-200`). A fonte de verdade é `src/styles/base.css`.
    - Reutilizar `LoadingSpinner`, `ErrorAlert` e `MessagePage`.
