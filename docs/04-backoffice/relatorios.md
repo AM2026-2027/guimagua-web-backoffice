@@ -13,7 +13,7 @@ Histórico e auditoria: intervenções concluídas, rota de cada colaborador e m
 | Período | "Desde" e "Até" (datas) |
 | Filtros | Tipo de intervenção (Manutenção, Reparação, Vistoria comercial), técnico; pesquisa na página (ID, cliente, piscina ou técnico); linhas por página |
 | Estatísticas | Intervenções concluídas, PDF disponíveis (sempre 0, pendente P-03), leituras físico-químicas no período |
-| Lista | ID, data e hora, cliente e instalação, técnico, tipo, leituras (pH, Cl, Temp., Sal., com os valores fora do intervalo válido destacados), estado |
+| Lista | ID, data e hora, cliente e instalação, técnico, tipo, leituras (pH, Cl, Temp., Sal., com os valores fora do intervalo válido destacados; sem leituras, "Sem leituras registadas", e as notas ficam só no detalhe), estado |
 | "Ver detalhe" | Abre o relatório da intervenção (abaixo) |
 | CSV | As linhas da página |
 
