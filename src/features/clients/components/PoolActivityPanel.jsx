@@ -146,7 +146,6 @@ export default function PoolActivityPanel({ activity }) {
                 <p className="mt-1 text-xs text-slate-500">
                   {appointment.tech_name ? `Técnico: ${appointment.tech_name}` : 'Técnico não indicado'}
                   {appointment.anomaly_reported ? ' · Anomalia reportada' : ''}
-                  {appointment.report_pdf_path ? ' · Relatório PDF disponível em Relatórios' : ''}
                 </p>
                 {appointment.notes && <p className="mt-2 text-sm text-slate-700">{appointment.notes}</p>}
               </li>

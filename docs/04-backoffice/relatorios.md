@@ -12,7 +12,7 @@ Histórico e auditoria: intervenções concluídas, rota de cada colaborador e m
 |---|---|
 | Período | "Desde" e "Até" (datas) |
 | Filtros | Tipo de intervenção (Manutenção, Reparação, Vistoria comercial), técnico; pesquisa na página (ID, cliente, piscina ou técnico); linhas por página |
-| Estatísticas | Intervenções concluídas, PDF disponíveis (sempre 0, pendente P-03), leituras físico-químicas no período |
+| Estatísticas | Intervenções concluídas e leituras físico-químicas no período |
 | Lista | ID, data e hora, cliente e instalação, técnico, tipo, leituras (pH, Cl, Temp., Sal., com os valores fora do intervalo válido destacados; sem leituras, "Sem leituras registadas", e as notas ficam só no detalhe), estado |
 | "Ver detalhe" | Abre o relatório da intervenção (abaixo) |
 | CSV | As linhas da página |
@@ -47,7 +47,7 @@ Período, tipo ("Entradas e saídas", "Só entradas", "Só saídas") e pesquisa.
 
 ## Limitações
 
-- O PDF não é guardado (D-24): imprime-se quando é preciso. O contador "PDF disponíveis" e a coluna do CSV ficam sempre vazios (P-03).
+- O PDF não é guardado (D-24): imprime-se quando é preciso. Por isso, os Relatórios não têm contador nem coluna de PDF (P-03).
 - Não há histórico das alterações aos equipamentos da piscina (RF-WEB07).
 - Nas manutenções e reparações, as fotografias e a assinatura não se veem no backoffice (só o número); veem-se no relatório da App Cliente.
 - A P-07 e a P-08 ainda não foram testadas com login (fica para o teste final).

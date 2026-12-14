@@ -47,4 +47,4 @@ flowchart TD
 ## Limitações
 
 - Sem autenticação de dois fatores nem bloqueio próprio (o Firebase limita as tentativas).
-- Sem App Check (pendente P-02).
+- O backoffice não usa App Check; a P-02 trata só da App Guimágua (o AI Logic é chamado de lá).

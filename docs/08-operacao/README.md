@@ -6,7 +6,7 @@ Como preparar o ambiente, onde ficam a configuração e os segredos, como se tra
 
 | Componente | Onde | Quem publica | Como |
 |---|---|---|---|
-| Backoffice | Firebase Hosting (https://guimagua-app.web.app) | Product owner ou responsável de grupo | `firebase deploy --only hosting`, a partir da `main` atualizada |
+| Backoffice | Firebase Hosting (https://guimagua-app.web.app) | Product owner ou responsável de grupo | `npx firebase-tools deploy --only hosting`, a partir da `main` atualizada |
 | Regras do Firestore e do Storage | Projeto Firebase | **Só o product owner, na consola** (D-13) | Copiar de [`../03-dados/regras/`](../03-dados/regras/) e publicar |
 | Índices do Firestore | Projeto Firebase | Product owner, na consola | Lista em [`../03-dados/indices.md`](../03-dados/indices.md) |
 | App Guimágua e App Cliente | Telemóveis Android | Quem testa | APK de depuração (`assembleDebug` / `installDebug`); sem Play Store (D-26) |
@@ -75,16 +75,27 @@ A configuração da app Web e o `google-services.json` não são segredos fortes
 
 ## Publicar as regras e os índices (só o product owner)
 
-1. Na consola do Firebase › Firestore › **Regras**, colar o conteúdo de [`../03-dados/regras/firestore.rules.txt`](../03-dados/regras/firestore.rules.txt), usar o **simulador de regras** com uma conta de cada perfil e publicar.
+1. Na consola do Firebase › Firestore › **Regras**, colar o conteúdo de [`../03-dados/regras/firestore.rules.txt`](../03-dados/regras/firestore.rules.txt) (as linhas de comentário do início podem ir junto), usar o **simulador de regras** com uma conta de cada perfil e publicar. A versão de 14/12/2026 traz a P-01 e a P-05, testadas no emulador ([`../03-dados/regras-firestore.md`](../03-dados/regras-firestore.md#como-testar-uma-alteração-às-regras)).
 2. Na consola › Storage › **Regras**, comparar com [`../03-dados/regras/storage.rules.txt`](../03-dados/regras/storage.rules.txt) (P-06) e publicar.
-3. Na consola › Firestore › **Índices**, confirmar os 16 índices compostos de [`../03-dados/indices.md`](../03-dados/indices.md). O 16 (`stock_movements`) é novo. Um índice em falta aparece como erro com um link que o cria.
+3. Na consola › Firestore › **Índices**, confirmar os 16 índices compostos de [`../03-dados/indices.md`](../03-dados/indices.md) (o 16, de `stock_movements`, foi criado a 14/12/2026). Um índice em falta aparece como erro com um link que o cria.
 4. Quando um PR precisa de regras novas, descreve-as na descrição; o product owner publica-as e atualiza a cópia em `03-dados/regras/` num PR `chore/*`.
 
 ## Custos e quotas
 
 O projeto está no plano Blaze (D-14) para ter o Storage e o AI Logic, mas tudo foi feito para caber na utilização gratuita. O único gasto previsto é a simulação da vistoria (cerca de 0,07 $ por imagem, orçamento de 50 €, D-21). Detalhes, contas e alertas de faturação em [`../03-dados/quotas-custos.md`](../03-dados/quotas-custos.md).
 
-**Antes do fim do período de teste do Blaze (P-04):** confirmar na consola da Google Cloud a data de fim e manter a conta de faturação ativa, ou o Storage e o AI Logic deixam de funcionar.
+**Fim do período de teste do Blaze (P-04):** por volta de 22/02/2027. Se a apresentação for depois dessa data, passar a conta de faturação a paga antes, ou o Storage e o AI Logic deixam de funcionar.
+
+## App Check (P-02)
+
+A App Guimágua pede um token do App Check no arranque. A obrigatoriedade está desligada: sem os passos abaixo, tudo funciona como antes. Só o product owner os faz, na consola do Firebase › **App Check**.
+
+1. **Apps:** registar a App Guimágua (`pt.guimagua.interna`) com o fornecedor **Play Integrity**. Pede a impressão digital SHA-256 da chave de assinatura; serve para as builds de release.
+2. **Tokens de depuração** (as builds que se instalam são de debug, D-26): em cada telemóvel, abrir a app uma vez com o cabo ligado e procurar no logcat a linha `Enter this debug secret into the allow list in the Firebase Console` (Android Studio › Logcat, filtro `DebugAppCheckProvider`). Na consola › Apps › menu da app › **Gerir tokens de depuração**, acrescentar esse token com o nome do telemóvel. O token é um segredo: não vai para o Git, nem para o chat, nem para a documentação.
+3. **APIs › Firebase AI Logic:** ver nas métricas que os pedidos chegam "verificados". Só então carregar em **Aplicar** (obrigatoriedade). A partir daí, um telemóvel sem token registado não gera simulações ("Não foi possível gerar a simulação").
+4. Não aplicar a obrigatoriedade ao Firestore nem ao Storage: o backoffice e a App Cliente não têm App Check e deixariam de funcionar.
+
+Para desfazer: na mesma página, **Não aplicar**. O efeito é imediato.
 
 ## Quando algo corre mal
 
