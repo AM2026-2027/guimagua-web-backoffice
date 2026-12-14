@@ -54,7 +54,22 @@ Convenções:
 | `is_active` | boolean | base | Soft delete |
 | `nif` | string? | proposto | Exatamente 9 dígitos |
 | `notes` | string? | proposto | |
+| `client_number` | number? | novo | Número sequencial do cliente, do contador `settings/counters.last_client_number`, lido e incrementado na mesma transação em que a ficha é criada (backoffice e App Cliente). Sem contador, a ficha fica sem número |
+| `name_lower` | string | novo | Nome em minúsculas e sem acentos, para a pesquisa por prefixo no backoffice |
+| `postal_code`, `city` | string? | novo | Código postal (`0000-000`) e localidade, opcionais |
 | `created_at`, `updated_at` | timestamp | proposto | |
+
+**Conta na App Cliente (D-08).** O cliente cria a conta na App (`users/{uid}` com `role: client` e `is_active: true`) e confirma o email antes de ver qualquer ficha. Depois de confirmado:
+
+- se existe uma ficha com o mesmo email e `user_id: null` (criada no backoffice), a App só preenche o `user_id`;
+- se não existe, o cliente preenche a morada (código postal, localidade e NIF opcionais) e a App cria a ficha com `user_id`, `name_lower` e o próximo `client_number`;
+- se a ficha com esse email já tem outro `user_id`, a App não entra e pede para contactar a Guimágua.
+
+Uma ficha desativada (`is_active: false`) fica ligada à conta, mas o cliente não entra. Regras (D-13), publicadas pelo product owner:
+
+- `users/{uid}`: o próprio cria o perfil só com `role: 'client'`, `is_active: true` e o email da conta;
+- `clients`: o cliente lê a ficha com o seu `user_id`, ou a ficha com o seu email depois de o confirmar (`email_verified`); liga a ficha (só `user_id` e `updated_at`, e só se estava `null`); cria a ficha com o seu `user_id`, o seu email confirmado, `is_active: true` e o `client_number` igual ao contador depois da transação;
+- `settings/counters`: qualquer conta lê; a App Cliente só pode somar 1 a `last_client_number`.
 
 ## `pools`: piscinas (um cliente pode ter várias, RF-WEB01)
 
