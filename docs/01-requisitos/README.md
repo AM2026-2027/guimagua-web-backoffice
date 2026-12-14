@@ -13,7 +13,7 @@ Os requisitos são os da **1.ª entrega** (relatório `PWADM_2026AM_Grupo01_entr
 |---|---|---|
 | ✅ Implementado | 14 | RF-WEB01, RF-WEB03, RF-WEB04, RNF-WEB01, RNF-WEB02, RF-CLI02, RF-TEC02, RF-TEC03, RNF-TEC01, RNF-TEC02, RF-COM01, RF-COM02, RNF-COM01, RNF-GLB03 |
 | 🔄 Com alterações por decisão | 9 | RF-WEB02, RF-WEB05, RF-WEB06, RF-CLI01, RF-CLI03, RF-TEC04, RF-COM03, RNF-GLB01, RNF-GLB02 |
-| ◐ Parcial | 3 | RF-WEB07 (sem histórico dos equipamentos; detalhe, rotas e stock dos relatórios sem ligação, P-07), RNF-CLI01 (sem funcionalidades RGPD na App), RF-TEC01 (check-in sem validar a localização) |
+| ◐ Parcial | 3 | RF-WEB07 (sem histórico dos equipamentos), RNF-CLI01 (sem funcionalidades RGPD na App), RF-TEC01 (check-in sem validar a localização) |
 | ⛔ Substituído | 2 | RF-WEB08 (PDF no dispositivo, D-24), RNF-GLB04 (Storage, D-09) |
 | ❌ Não implementado | 1 | RF-GLB01 (notificações; a D-17 passou-as a locais, mas nenhuma app as tem) |
 
@@ -21,7 +21,7 @@ Os requisitos são os da **1.ª entrega** (relatório `PWADM_2026AM_Grupo01_entr
 
 | Componente | RF | RNF | Notas |
 |---|---|---|---|
-| Backoffice Web | RF-WEB01 a RF-WEB08 | RNF-WEB01, RNF-WEB02 | Oito módulos; nos Relatórios só a lista está ligada (P-07); o RF-WEB08 passou ao PDF da App Cliente |
+| Backoffice Web | RF-WEB01 a RF-WEB08 | RNF-WEB01, RNF-WEB02 | Oito módulos; os Relatórios têm o detalhe imprimível, as rotas e o stock (P-07 resolvida); o RF-WEB08 passou ao PDF da App Cliente |
 | App Cliente | RF-CLI01 a RF-CLI03 | RNF-CLI01 | Os três RF implementados; a privacidade depende da plataforma |
 | App Guimágua (técnico) | RF-TEC01 a RF-TEC04 | RNF-TEC01, RNF-TEC02 | Fecho atómico e offline; check-in sem localização |
 | App Guimágua (comercial) | RF-COM01 a RF-COM03 | RNF-COM01 | Vistoria com simulação por IA (D-21) |
