@@ -62,7 +62,7 @@ A configuração da app Web e o `google-services.json` não são segredos fortes
 
 - **Merge:** módulo para o grupo com squash; promoção do grupo para a `main` e `chore/*` com merge commit. Só com a CI verde e sem conflitos; com uma aprovação de outra pessoa, exceto nos PR do product owner (D-15).
 - **Sincronização:** cada merge na `main` corre o workflow `sync_groups.yml`, que abre os PR `main → grupo-a` e `main → grupo-b` (se o grupo estiver atrasado e ainda não houver PR). O responsável de cada grupo faz o merge com a CI verde. Antes de começar uma feature: `git fetch origin` e `git log --oneline origin/grupo-<a|b>..origin/main` tem de vir vazio.
-- **Sem proteção de branches** no GitHub (plano gratuito, G-02): a regra de só entrar por PR depende da equipa e das proibições do `.claude/settings.json`.
+- **Proteção dos branches** (rulesets do GitHub, G-02): na `main` e, nos repositórios com grupos, em `grupo-a` e `grupo-b`, só se entra por PR com o check `lint-build` verde; não se pode apagar o branch nem fazer push forçado. Os rulesets não exigem aprovações: a aprovação de outra pessoa é regra da equipa (D-15 dispensa-a ao product owner).
 - **Comandos do Claude Code no backoffice:** `/novo-modulo`, `/fechar-modulo`, `/publicar grupo-a|grupo-b` (em `.claude/skills/`).
 
 ## Publicar o backoffice

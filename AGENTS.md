@@ -32,7 +32,7 @@ Os oito módulos estão implementados e publicados em https://guimagua-app.web.a
 
 **Fluxo Git:** `feat/<a|b>-<modulo>` → PR para `grupo-<a|b>` → aprovação → PR de `grupo-<a|b>` para `main`.
 
-- **Nunca trabalhar diretamente** em `main`, `grupo-a` ou `grupo-b`, nem fazer push para esses branches; só entram alterações por PR. O GitHub não está a impor esta regra (plano gratuito, G-02), por isso depende de todos a cumprirem.
+- **Nunca trabalhar diretamente** em `main`, `grupo-a` ou `grupo-b`, nem fazer push para esses branches; só entram alterações por PR. Os rulesets do GitHub impõem-no (G-02): PR obrigatório com o check `lint-build` verde, sem push forçado nem apagar o branch. A aprovação de um colega não é imposta pelo GitHub: é regra da equipa (secção 7).
 - **Criar um branch de funcionalidade:** a partir do branch do grupo atualizado: `git checkout grupo-<a|b>` → `git pull` → `git checkout -b feat/<a|b>-<modulo>` (ex.: `feat/b-clients-crud`).
   - Um módulo ou ecrã por PR.
   - Branches curtos: idealmente fazer merge em menos de uma semana.

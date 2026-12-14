@@ -90,4 +90,4 @@ Quando dois documentos se contradizem, vale o primeiro desta lista:
 
 ## Organização da equipa
 
-Dois grupos, **A** (dashboard, pedidos, agenda, relatórios) e **B** (clientes, equipa, serviços, inventário), com branches `grupo-a` e `grupo-b`. Cada funcionalidade nasce num `feat/<a|b>-<modulo>`, entra no grupo por PR e chega à `main` por PR de promoção. A CI (lint e build no backoffice; camadas, lint, testes e build nas apps) tem de estar verde. A proteção de branches não está disponível no plano gratuito do GitHub (G-02): a regra de só entrar por PR é cumprida por todos. Detalhe no `AGENTS.md` de cada repositório.
+Dois grupos, **A** (dashboard, pedidos, agenda, relatórios) e **B** (clientes, equipa, serviços, inventário), com branches `grupo-a` e `grupo-b`. Cada funcionalidade nasce num `feat/<a|b>-<modulo>`, entra no grupo por PR e chega à `main` por PR de promoção. A CI (lint e build no backoffice; camadas, lint, testes e build nas apps) tem de estar verde. Os rulesets do GitHub (G-02) obrigam a entrar por PR com o check `lint-build` verde e impedem o push forçado e apagar os branches protegidos. Detalhe no `AGENTS.md` de cada repositório.
