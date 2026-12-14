@@ -43,6 +43,8 @@ src/
     clients/ team/ services-catalog/ inventory/   Grupo B
 ```
 
+**Código sem ligação (P-07):** em `features/reports/`, 24 ficheiros não são importados por nenhuma página (detalhe da intervenção, rotas, movimentos de stock e os seus hooks e utilitários); seis hooks importam funções que o `reportsService.js` não tem (`getDocsByIds`, `listReadingsByAppointment`, `listInterventionsPage`, `listServices`, `listStaff`, `listTechRoute`, `listStockMovementsPage`). O build não falha porque esses ficheiros não entram no pacote.
+
 Tamanho a 14/12/2026 (ficheiros / linhas): agenda 46 / 4755, tickets 35 / 3312, clients 26 / 2727, reports 38 / 2460, dashboard 14 / 1974, services-catalog 16 / 1622, team 15 / 1410, inventory 13 / 1252, auth 8 / 305.
 
 ## Rotas e acesso
@@ -85,7 +87,7 @@ Variáveis de ambiente (`.env.local`, nunca no Git): as `VITE_FIREBASE_*` de `.e
 | Leituras por id em blocos de 30 | Nomes de clientes, piscinas, serviços | Limite do operador `in` |
 | `runTransaction` | Agenda (marcar, cancelar), pedidos (cada transição), inventário (criar com SKU, ajustar), clientes (criar com número) | Confirma o estado antes de escrever; contadores sem repetidos |
 | `writeBatch` | Passar a conta da App para outra ficha (D-25) | Duas fichas mudam juntas |
-| Impressão numa janela própria (`window.print`) | Relatório da intervenção, orçamento técnico, agenda do dia | PDF sem servidor (D-24) |
+| Impressão numa janela própria (`window.print`) | Orçamento técnico, agenda do dia (o relatório da intervenção também, quando a P-07 for resolvida) | PDF sem servidor (D-24) |
 | Formulários controlados com `noValidate`, validação em JS, `disabled={saving}` e dados mantidos em caso de erro | Todos os formulários | RNF-GLB03 |
 | Rótulos PT-PT num mapa por módulo (`utils/labels.js`) | Todos os enums | D-07 |
 | Datas com `Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon' })` | Todos os módulos | Hora de Lisboa, mesmo num browser noutro fuso |
