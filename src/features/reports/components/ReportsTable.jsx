@@ -59,7 +59,6 @@ export default function ReportsTable({ reports, onOpenDetail }) {
               <tr key={report.id} className="align-top">
                 <td className="max-w-56 px-4 py-3">
                   <p className="font-mono text-xs font-semibold text-slate-800" title={report.id}>{report.id}</p>
-                  <p className="mt-1 text-xs text-slate-500">{report.report_pdf_path ? 'PDF disponível' : 'Sem PDF registado'}</p>
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-700">
                   {formatReportDateTime(report.date)}
