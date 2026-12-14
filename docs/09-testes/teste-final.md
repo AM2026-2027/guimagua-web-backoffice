@@ -81,7 +81,8 @@ Duração prevista: 2 a 3 horas. Convém fazer o teste num só dia, porque o che
 |---|---|---|---|
 | 5.1 | Relatórios › Intervenções, período de hoje | A visita de 4 com as leituras; os valores fora destacados | |
 | 5.2 | "Ver detalhe" | Leituras, consumíveis, checklist, notas, check-in com atraso, aviso de anomalia, número de fotografias | |
-| 5.3 | Em "Notas do técnico", confirmar se aparecem as notas que o técnico escreveu | Depois da correção da P-08, sim | |
+| 5.3 | Em "Notas do técnico", confirmar se aparecem as notas que o técnico escreveu | Aparecem as notas do técnico; as do agendamento aparecem à parte, em "Notas do agendamento" (P-08) | |
+| 5.3a | Na lista, uma intervenção sem leituras | A coluna "Parâmetros registados" diz "Sem leituras registadas", sem notas | |
 | 5.4 | "Imprimir / Guardar PDF" | Abre a impressão do browser com o relatório | |
 | 5.5 | Rotas da equipa: técnico de 1.8, hoje | A visita com a hora prevista, o check-in e o atraso | |
 | 5.6 | Movimentos de stock: "Só saídas" | Lista sem erro (precisa do índice 16) | |

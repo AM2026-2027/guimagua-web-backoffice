@@ -59,7 +59,7 @@ Não há servidor próprio nem Cloud Functions: as apps e o backoffice falam dir
 - As **duas apps** têm todos os requisitos funcionais da 1.ª entrega, exceto as notificações (RF-GLB01).
 - O **simulador** corre no miniPC e alimenta o dashboard, a App Cliente e a comparação com o sensor na App Guimágua.
 - Dos 29 requisitos: 14 implementados, 9 com alterações por decisão, 3 parciais, 2 substituídos e 1 por fazer ([`../01-requisitos/`](../01-requisitos/README.md)).
-- **Por fazer antes da entrega:** o teste completo ([`../09-testes/teste-final.md`](../09-testes/teste-final.md)), a criação do índice 16, a publicação das regras ([`../03-dados/`](../03-dados/README.md)) e os pendentes P-01 a P-08 de [`../decisoes.md`](../decisoes.md).
+- **Por fazer antes da entrega:** o teste completo ([`../09-testes/teste-final.md`](../09-testes/teste-final.md)), a criação do índice 16, a publicação das regras ([`../03-dados/`](../03-dados/README.md)) e os pendentes P-01 a P-06 de [`../decisoes.md`](../decisoes.md) (a P-07 e a P-08 já foram resolvidas e falta vê-las com login).
 
 ## Histórico
 
