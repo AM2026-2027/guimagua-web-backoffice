@@ -1,6 +1,7 @@
 import StatusBadge from '../../../shared/components/StatusBadge'
 import { CARD_CLASS } from '../../../shared/components/uiClasses'
 import { ticketCategoryLabel, ticketPriorityLabel, ticketStatusLabel } from '../utils/labels'
+import { quoteStatusLabel, quoteStatusOf } from '../utils/quote'
 import { formatTicketAge, getSlaStatus, slaLabel } from '../utils/sla'
 
 const SLA_CLASSES = {
@@ -16,6 +17,7 @@ export default function TicketCard({ ticket, selected, onSelect }) {
   const address = ticket.pool?.local_address ?? 'Localização não disponível'
   const statusLabel = ticketStatusLabel(ticket.status)
   const phone = ticket.client?.phone
+  const quoteStatus = quoteStatusOf(ticket)
 
   return (
     <article
@@ -37,6 +39,11 @@ export default function TicketCard({ ticket, selected, onSelect }) {
           activeLabel={statusLabel}
           inactiveLabel={statusLabel}
         />
+        {quoteStatus && quoteStatus !== 'awaiting_diagnosis' && (
+          <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">
+            {quoteStatusLabel(quoteStatus)}
+          </span>
+        )}
         {ticket.priority && (
           <span className="ml-auto text-xs text-slate-500">
             Prioridade: <strong>{ticketPriorityLabel(ticket.priority)}</strong>
@@ -56,7 +63,7 @@ export default function TicketCard({ ticket, selected, onSelect }) {
         )}
       </div>
 
-      <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{ticket.description}</p>
+      <p className="mt-3 line-clamp-4 whitespace-pre-line rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{ticket.description}</p>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-slate-500">

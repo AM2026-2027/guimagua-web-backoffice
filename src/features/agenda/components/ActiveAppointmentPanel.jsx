@@ -150,7 +150,11 @@ export default function ActiveAppointmentPanel({ appointment, detail, client, po
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-slate-800">Última leitura da piscina</h3>
           {reading?.timestamp && (
-            <span className="text-xs text-slate-500">Registada às {formatTime(reading.timestamp)}</span>
+            <span className="text-xs text-slate-500">
+              Registada às {formatTime(reading.timestamp)} ·{' '}
+              {/* Origem da leitura (D-22): as pool_readings são sempre manuais; a telemetria é "Sensor". */}
+              {reading.source && reading.source !== 'manual' ? 'Sensor' : 'Manual (técnico)'}
+            </span>
           )}
         </div>
         {detail.loading || detail.thresholdsLoading ? (

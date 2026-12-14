@@ -21,6 +21,7 @@ const TICKETS = 'tickets'
 const CLIENTS = 'clients'
 const POOLS = 'pools'
 const APPOINTMENTS = 'appointments'
+const USERS = 'users'
 const POOL_READINGS = 'pool_readings'
 const SETTINGS = 'settings'
 const ALERT_THRESHOLDS = 'alert_thresholds'
@@ -178,12 +179,14 @@ export async function getTicketDetail(ticketId) {
   if (!snapshot.exists()) return null
 
   const sourceTicket = normalize(snapshot)
-  const [tickets, reading, alertThresholds, appointmentsPage, activePoolCount] = await Promise.all([
+  const [tickets, reading, alertThresholds, appointmentsPage, activePoolCount, visit, diagnosedByName] = await Promise.all([
     attachReferences([sourceTicket]),
     sourceTicket.pool_id ? getLatestPoolReading(sourceTicket.pool_id) : null,
     getAlertThresholds(),
     listTicketAppointmentsPage(sourceTicket.pool_id),
     countActivePools(sourceTicket.client_id),
+    getTicketVisit(sourceTicket.appointment_id),
+    getUserName(sourceTicket.diagnosis?.diagnosed_by),
   ])
   const [ticket] = tickets
 
@@ -195,7 +198,26 @@ export async function getTicketDetail(ticketId) {
     appointmentsCursor: appointmentsPage.cursor,
     appointmentsHasMore: appointmentsPage.hasMore,
     activePoolCount,
+    visit,
+    diagnosedByName,
   }
+}
+
+/** Nome do técnico que fez o diagnóstico (D-20); 1 leitura, só quando há diagnóstico. */
+async function getUserName(uid) {
+  if (!uid) return null
+  const snapshot = await getDoc(doc(db, USERS, uid))
+  return snapshot.exists() ? (snapshot.data().name ?? null) : null
+}
+
+/** Visita mais recente marcada a partir do pedido (`tickets.appointment_id`), com o nome do colaborador. */
+async function getTicketVisit(appointmentId) {
+  if (!appointmentId) return null
+  const snapshot = await getDoc(doc(db, APPOINTMENTS, appointmentId))
+  if (!snapshot.exists()) return null
+  const visit = normalize(snapshot)
+  const tech = visit.tech_id ? await getDoc(doc(db, USERS, visit.tech_id)) : null
+  return { ...visit, techName: tech?.exists() ? tech.data().name ?? null : null }
 }
 
 async function countQueue(constraints = []) {
@@ -312,5 +334,107 @@ export async function updateTicketStatus(ticketId, status, responseMessage = '')
     transaction.update(ticketRef, update)
   })
 
+  return getTicketById(ticketId)
+}
+
+// Orçamento técnico de uma avaria (D-20, passos 4 a 7). Cada passo só avança a partir do estado esperado.
+const QUOTE_STAGES = {
+  sent_to_client: { from: ['ready'], timestampField: 'quote_sent_at' },
+  accepted: { from: ['sent_to_client'], timestampField: 'quote_decided_at' },
+  rejected: { from: ['sent_to_client'], timestampField: 'quote_decided_at' },
+  paid: { from: ['accepted'] },
+}
+
+function invalidQuoteTransition() {
+  const error = new Error('O orçamento foi alterado noutra sessão.')
+  error.code = 'ticket/invalid-transition'
+  return error
+}
+
+/** Lê o ticket numa transação e confirma que é uma avaria aberta num dos estados esperados do orçamento. */
+async function readQuoteTicket(transaction, ticketRef, expectedStatuses) {
+  const snapshot = await transaction.get(ticketRef)
+  if (!snapshot.exists()) {
+    const error = new Error('Pedido não encontrado.')
+    error.code = 'ticket/not-found'
+    throw error
+  }
+  const data = snapshot.data()
+  if (
+    data.category !== 'breakdown' ||
+    data.status === 'responded' ||
+    !expectedStatuses.includes(data.quote_status)
+  ) {
+    throw invalidQuoteTransition()
+  }
+  return data
+}
+
+// Uma data (AAAA-MM-DD) fica às 12:00 UTC, para continuar no mesmo dia quando mostrada em Lisboa.
+function dateKeyToTimestamp(dateKey) {
+  return Timestamp.fromDate(new Date(`${dateKey}T12:00:00Z`))
+}
+
+/**
+ * Passo 4: preços do fornecedor (com IVA) das linhas sem preço tabelado e a previsão de entrega.
+ * As linhas continuam `unpriced` (o preço veio do fornecedor); as do técnico não mudam.
+ * Com todas as linhas com preço, o orçamento fica `ready`.
+ */
+export async function completeSupplierPrices(ticketId, { prices, delivery_estimate: deliveryEstimate }) {
+  const ticketRef = doc(db, TICKETS, ticketId)
+  await runTransaction(db, async (transaction) => {
+    const data = await readQuoteTicket(transaction, ticketRef, ['awaiting_supplier_prices', 'ready'])
+    const items = Array.isArray(data.quote_items) ? data.quote_items : []
+    const priceByIndex = new Map(prices.map((price) => [price.index, price.unit_price]))
+    const updatedItems = items.map((item, index) => {
+      if (!priceByIndex.has(index)) return item
+      if (item?.kind !== 'unpriced') throw invalidQuoteTransition()
+      return { ...item, unit_price: priceByIndex.get(index) }
+    })
+    const missing = updatedItems.some(
+      (item) => item?.kind === 'unpriced' && !Number.isFinite(Number(item.unit_price ?? NaN)),
+    )
+    if (missing) {
+      const error = new Error('Faltam preços do fornecedor.')
+      error.code = 'quote/missing-prices'
+      throw error
+    }
+    transaction.update(ticketRef, {
+      quote_items: updatedItems,
+      delivery_estimate: deliveryEstimate ? dateKeyToTimestamp(deliveryEstimate) : null,
+      quote_status: 'ready',
+      updated_at: serverTimestamp(),
+    })
+  })
+  return getTicketById(ticketId)
+}
+
+/**
+ * Passos 5 a 7: enviado ao cliente, aceite ou recusado, e pago. A recusa fecha o pedido (`responded`) com a
+ * nota do backoffice; o pagamento guarda a data em que foi recebido (fora das apps, D-19).
+ */
+export async function updateQuoteStage(ticketId, stage, { note = '', paidDate = null } = {}) {
+  const config = QUOTE_STAGES[stage]
+  if (!config) throw new Error('Etapa de orçamento inválida.')
+
+  const update = { quote_status: stage, updated_at: serverTimestamp() }
+  if (config.timestampField) update[config.timestampField] = serverTimestamp()
+  if (stage === 'rejected') {
+    const message = note.trim()
+    if (!message) throw new Error('Indique o motivo da recusa.')
+    update.status = 'responded'
+    update.response_message = message
+    update.responded_at = serverTimestamp()
+  }
+  if (stage === 'paid') {
+    if (!paidDate) throw new Error('Indique a data do pagamento.')
+    update.paid_at = dateKeyToTimestamp(paidDate)
+  }
+
+  const ticketRef = doc(db, TICKETS, ticketId)
+  await runTransaction(db, async (transaction) => {
+    await readQuoteTicket(transaction, ticketRef, config.from)
+    transaction.update(ticketRef, update)
+  })
   return getTicketById(ticketId)
 }

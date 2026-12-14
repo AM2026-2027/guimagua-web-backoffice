@@ -1,6 +1,7 @@
 import { appointmentStatusLabel, formatNumber } from './labels'
 import { checkinDelayMinutes, formatDateTime } from './dates'
 import { checklistEntries } from './interventions'
+import { formatDimensions, getSurvey, getSurveyPhotoPaths, isSurvey, poolShapeLabel, projectTypeLabel } from './survey'
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -32,12 +33,25 @@ export function buildInterventionPrintHtml({ intervention, readings, consumables
     ? `<ul>${checklist.map((item) => `<li>${item.done ? '✔' : '✘'} ${escapeHtml(item.task)}</li>`).join('')}</ul>`
     : '<p class="muted">Sem checklist registada.</p>'
 
+  // Vistoria comercial (D-21): só o texto do levantamento; as fotografias ficam no backoffice.
+  const survey = isSurvey(intervention)
+  const surveyData = getSurvey(intervention)
+  const surveyPhotos = getSurveyPhotoPaths(intervention)
+  const surveyHtml = `<table class="info">${rows([
+    ['Tipo de projeto', projectTypeLabel(surveyData.projectType)],
+    ['Forma da piscina', poolShapeLabel(surveyData.poolShape)],
+    ['Medidas aproximadas', formatDimensions(surveyData)],
+    ['O que o cliente pretende', surveyData.clientWishes || '—'],
+    ['Foto do local', surveyPhotos.site ? 'Registada' : 'Sem foto'],
+    ['Simulação (IA)', surveyPhotos.simulation ? 'Guardada' : 'Sem simulação'],
+  ])}</table>`
+
   const consumablesHtml = consumables.length
     ? `<ul>${consumables.map((item) => `<li>${escapeHtml(item.name)}: ${escapeHtml(formatNumber(item.quantity, item.unit))}</li>`).join('')}</ul>`
     : '<p class="muted">Sem consumíveis registados.</p>'
 
   return `<!doctype html>
-<html lang="pt-PT"><head><meta charset="utf-8"><title>Relatório de intervenção — ${escapeHtml(intervention.clientName)}</title>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Relatório de ${survey ? 'vistoria' : 'intervenção'} — ${escapeHtml(intervention.clientName)}</title>
 <style>
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1e293b; margin: 32px; }
   h1 { color: #0B4F6C; margin: 0 0 4px; font-size: 22px; }
@@ -51,20 +65,20 @@ export function buildInterventionPrintHtml({ intervention, readings, consumables
   footer { margin-top: 32px; font-size: 11px; color: #94a3b8; }
 </style></head>
 <body>
-  <h1>Guimágua Smart Pool — Relatório de intervenção</h1>
+  <h1>Guimágua Smart Pool — Relatório de ${survey ? 'vistoria comercial' : 'intervenção'}</h1>
   <p class="muted">${escapeHtml(intervention.serviceName)} · ${escapeHtml(formatDateTime(intervention.date))}</p>
-  <h2>Dados da intervenção</h2>
+  <h2>Dados da ${survey ? 'vistoria' : 'intervenção'}</h2>
   <table class="info">${rows([
     ['Cliente', intervention.clientName],
     ['Piscina', intervention.poolName],
-    ['Técnico', intervention.techName],
+    [survey ? 'Comercial' : 'Técnico', intervention.techName],
     ['Estado', appointmentStatusLabel(intervention.status)],
     ['Check-in', `${formatDateTime(intervention.checkin_timestamp)}${delay === null ? '' : ` (${delay > 0 ? `+${delay}` : delay} min face ao previsto)`}`],
     ['Anomalia reportada', intervention.anomaly_reported ? 'Sim' : 'Não'],
   ])}</table>
-  <h2>Leituras físico-químicas</h2>${readingsHtml}
+  ${survey ? `<h2>Vistoria comercial</h2>${surveyHtml}` : `<h2>Leituras físico-químicas</h2>${readingsHtml}`}
   <h2>Checklist</h2>${checklistHtml}
-  <h2>Consumíveis usados</h2>${consumablesHtml}
+  ${survey ? '' : `<h2>Consumíveis usados</h2>${consumablesHtml}`}
   <h2>Notas do técnico</h2><p>${escapeHtml(intervention.notes || '—')}</p>
   <footer>Documento gerado no backoffice Guimágua.</footer>
 </body></html>`

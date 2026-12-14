@@ -17,6 +17,8 @@ export function decorateAppointment(appointment, lookups) {
     poolName: pool?.name || pool?.local_address || '—',
     techName: tech?.name ?? appointment.tech_name ?? '—',
     serviceName: service?.name ?? '—',
+    // Tipo do serviço, para o detalhe distinguir as vistorias comerciais (D-21).
+    serviceType: service?.type ?? null,
   }
 }
 

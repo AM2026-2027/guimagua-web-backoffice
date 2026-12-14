@@ -3,10 +3,12 @@ import LoadingSpinner from '../../../shared/components/LoadingSpinner'
 import ErrorAlert from '../../../shared/components/ErrorAlert'
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '../../../shared/components/uiClasses'
 import StatusPill from './StatusPill'
+import SurveyDetails from './SurveyDetails'
 import { checkinDelayMinutes, formatDateTime } from '../utils/dates'
 import { checklistEntries } from '../utils/interventions'
 import { formatNumber } from '../utils/labels'
 import { buildInterventionPrintHtml } from '../utils/printReport'
+import { isSurvey } from '../utils/survey'
 
 function Section({ title, children }) {
   return (
@@ -21,11 +23,13 @@ function Section({ title, children }) {
  * Detalhe de uma intervenção (US10): dados, leituras, checklist, consumíveis e notas.
  * "Imprimir / Guardar PDF" abre o relatório numa janela própria e usa a impressão do browser
  * (fase 1 do RF-WEB08, sem dependências nem Storage).
+ * Nas vistorias comerciais (D-21) mostra o levantamento, a foto do local e a simulação, em vez de leituras e consumíveis.
  */
 export default function InterventionDetail({ intervention, detail, onClose }) {
   const delay = checkinDelayMinutes(intervention)
   const checklist = checklistEntries(intervention.checklist_results)
   const photos = Array.isArray(intervention.photo_paths) ? intervention.photo_paths.length : 0
+  const survey = isSurvey(intervention)
 
   function handlePrint() {
     const printWindow = window.open('', '_blank', 'width=900,height=1000')
@@ -37,7 +41,7 @@ export default function InterventionDetail({ intervention, detail, onClose }) {
   }
 
   return (
-    <Modal title={`Intervenção de ${formatDateTime(intervention.date)}`} description={`${intervention.serviceName} · ${intervention.clientName}`} onClose={onClose} size="lg">
+    <Modal title={`${survey ? 'Vistoria' : 'Intervenção'} de ${formatDateTime(intervention.date)}`} description={`${intervention.serviceName} · ${intervention.clientName}`} onClose={onClose} size="lg">
       <div className="space-y-6">
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div>
@@ -47,7 +51,7 @@ export default function InterventionDetail({ intervention, detail, onClose }) {
             </dd>
           </div>
           <div>
-            <dt className="text-slate-500">Técnico</dt>
+            <dt className="text-slate-500">{survey ? 'Comercial' : 'Técnico'}</dt>
             <dd className="font-medium text-slate-800">{intervention.techName}</dd>
           </div>
           <div>
@@ -75,7 +79,9 @@ export default function InterventionDetail({ intervention, detail, onClose }) {
           </p>
         )}
 
-        {detail.loading ? (
+        {survey ? (
+          <SurveyDetails appointment={intervention} />
+        ) : detail.loading ? (
           <LoadingSpinner label="A carregar leituras e consumíveis..." />
         ) : detail.error ? (
           <ErrorAlert message={detail.error} />
@@ -153,9 +159,11 @@ export default function InterventionDetail({ intervention, detail, onClose }) {
           <p className="whitespace-pre-line text-sm text-slate-700">{intervention.notes || '—'}</p>
         </Section>
 
-        <p className="text-xs text-slate-500">
-          {photos === 0 ? 'Sem fotografias.' : `${photos} fotografia${photos === 1 ? '' : 's'} registada${photos === 1 ? '' : 's'} (visualização na fase 2, com o Storage).`}
-        </p>
+        {!survey && (
+          <p className="text-xs text-slate-500">
+            {photos === 0 ? 'Sem fotografias.' : `${photos} fotografia${photos === 1 ? '' : 's'} registada${photos === 1 ? '' : 's'} (visualização na fase 2, com o Storage).`}
+          </p>
+        )}
 
         <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
           <button type="button" onClick={onClose} className={SECONDARY_BUTTON}>
