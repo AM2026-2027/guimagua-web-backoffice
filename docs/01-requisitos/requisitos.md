@@ -124,6 +124,7 @@ Abreviaturas: **BO** Backoffice Web · **AG** App Guimágua · **AC** App Client
 **Limitações:**
 - No detalhe de uma manutenção ou reparação, o backoffice mostra só **quantas** fotografias há; as fotografias da intervenção e a assinatura não se veem no backoffice (veem-se no relatório da App Cliente). Nas vistorias, a foto do local e a simulação veem-se.
 - O filtro por tipo nos Movimentos de stock precisa do índice #16 ([`03-dados/indices.md`](../03-dados/indices.md)).
+- **P-08:** em "Notas do técnico", o detalhe e a impressão mostram as notas do agendamento (`notes`) em vez das notas do técnico (`tech_notes`).
 - As **alterações aos equipamentos da piscina não têm histórico**: a ficha guarda só o estado atual e o `updated_at`. A App Guimágua também não atualiza os equipamentos no fecho (critério da US02 e da US08).
 
 **Evidência:** `src/features/reports/pages/` (`ReportsPage`, `InterventionsPanel`, `RoutesPanel`, `StockMovementsPanel`), `InterventionDetail.jsx`, `reportsService.js` · BO #55, #59, #84, #122.
@@ -211,7 +212,7 @@ Paginação por cursor (`limit` + `startAfter`) nos clientes, pedidos, inventár
 
 > Tirar fotos do estado da piscina ou das reparações, anexando-as ao relatório.
 
-**Implementado:** fotografias "Antes", "Depois" e até 4 extra; assinatura do cliente; compressão até 1,5 MB; coordenadas GPS nos metadados; envio em segundo plano com "Tentar de novo". Aparecem no relatório do backoffice e da App Cliente.
+**Implementado:** fotografias "Antes" e "Depois" (obrigatórias) e até 4 extra; assinatura do cliente no ecrã (obrigatória quando o cliente está presente); compressão até 1,5 MB; coordenadas GPS nos metadados; envio em segundo plano com "Tentar de novo". Aparecem no relatório do backoffice e da App Cliente.
 **Evidência:** `FirebaseEvidenceRepository`, `PhotoCompressor`, `PhotoRules` · AG #13.
 
 ### RF-TEC04 · Reporte de Anomalias no Terreno 🔄

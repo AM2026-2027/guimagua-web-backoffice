@@ -20,5 +20,5 @@ Construir o formulário de criação de novo cliente e os respetivos estados de 
 
 ## Anexos
 
-![image.png](modal-novo-cliente.png)
+![image.png](../../../../../04-backoffice/prototipos/clients/modal-novo-cliente.png)
 _modal-novo-cliente.png — original: image.png_

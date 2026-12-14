@@ -20,5 +20,5 @@ Desenhar a tabela de listagem, barra de pesquisa, filtros e o botão "+ Novo Cli
 
 ## Anexos
 
-![image.png](lista-clientes.png)
+![image.png](../../../../../04-backoffice/prototipos/clients/lista-clientes.png)
 _lista-clientes.png — original: image.png_

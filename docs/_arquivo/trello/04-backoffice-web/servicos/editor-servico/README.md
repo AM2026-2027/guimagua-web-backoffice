@@ -20,5 +20,5 @@ Desenhar o layout de configuração, o construtor da Checklist ordenável e a á
 
 ## Anexos
 
-![image.png](editor-servico.png)
+![image.png](../../../../../04-backoffice/prototipos/services-catalog/editor-servico.png)
 _editor-servico.png — original: image.png_

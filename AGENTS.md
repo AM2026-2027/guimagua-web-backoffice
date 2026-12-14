@@ -80,7 +80,7 @@ Atua como Engenheiro Frontend Sénior. Em caso de conflito entre este ficheiro e
 7. **Identidade visual:**
    - Usar as classes `bg-primary`, `text-primary`, `hover:bg-primary-dark` e `bg-background` em vez de cores hexadecimais soltas: primária `#0B4F6C`, primária escura `#083B51`, fundo `#F4F7F9`, cartões brancos com borda subtil (`border-slate-200`). A fonte de verdade é `src/styles/base.css`.
    - Reutilizar `LoadingSpinner`, `ErrorAlert` e `MessagePage`.
-   - Seguir os protótipos Figma em `docs/_arquivo/trello/04-backoffice-web/<modulo>/`.
+   - Seguir os protótipos Figma em `docs/04-backoffice/prototipos/<modulo>/`.
 
 ## 6. Arquitetura em 4 camadas
 

@@ -20,5 +20,5 @@ Desenhar o formulário de marcação e garantir o design das duas variantes de e
 
 ## Anexos
 
-![image.png](modal-novo-agendamento.png)
+![image.png](../../../../../04-backoffice/prototipos/agenda/modal-novo-agendamento.png)
 _modal-novo-agendamento.png — original: image.png_

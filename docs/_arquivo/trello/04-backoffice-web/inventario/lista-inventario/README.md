@@ -20,5 +20,5 @@ Desenhar a tabela com as colunas de _Stock Físico_, _Stock Comprometido_ e _Sto
 
 ## Anexos
 
-![image.png](lista-inventario.png)
+![image.png](../../../../../04-backoffice/prototipos/inventory/lista-inventario.png)
 _lista-inventario.png — original: image.png_

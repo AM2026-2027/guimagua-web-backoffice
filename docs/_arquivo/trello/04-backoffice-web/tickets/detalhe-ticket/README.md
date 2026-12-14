@@ -25,5 +25,5 @@ Desenhar a vista de leitura do pedido, galeria de visualização das fotos anexa
 
 ## Anexos
 
-![image.png](detalhe-ticket.png)
+![image.png](../../../../../04-backoffice/prototipos/tickets/detalhe-ticket.png)
 _detalhe-ticket.png — original: image.png_

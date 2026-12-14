@@ -20,5 +20,5 @@ Desenhar o estado de erro/alerta na telemetria (ex: _Nível de pH Crítico_) com
 
 ## Anexos
 
-![image.png](83-alerta-de-acao-corretiva-upsell.png)
+![image.png](../../../../../../05-app-cliente/prototipos/83-alerta-de-acao-corretiva-upsell.png)
 _83-alerta-de-acao-corretiva-upsell.png — original: image.png_
