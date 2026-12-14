@@ -222,6 +222,10 @@ async function readExistingConsumables(transaction, deltas) {
  * cada `projected_stock` desce `quantity` com `increment`, para não perder escritas em simultâneo.
  * Os campos que a App preenche ficam com valores vazios, para a App não encontrar campos em falta.
  */
+// Data e hora da reparação na resposta do pedido (Lisboa, PT-PT).
+const REPAIR_DATE = new Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon', day: '2-digit', month: '2-digit', year: 'numeric' })
+const REPAIR_TIME = new Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' })
+
 export async function createAppointment(payload, consumableDeltas = []) {
   const appointmentRef = doc(collection(db, APPOINTMENTS))
   const ticketRef = payload.ticket_id ? doc(db, TICKETS, payload.ticket_id) : null
@@ -256,8 +260,17 @@ export async function createAppointment(payload, consumableDeltas = []) {
     if (ticketRef) {
       // D-20, passo 2: o pedido guarda a visita mais recente marcada a partir dele. Marcar a visita já é
       // triagem, por isso um pedido pendente passa a "em análise"; o `quote_status` não muda.
+      const ticketData = ticketSnapshot.data()
       const ticketUpdate = { appointment_id: appointmentRef.id, updated_at: serverTimestamp() }
-      if (ticketSnapshot.data().status === 'pending') ticketUpdate.status = 'in_analysis'
+      if (ticketData.category === 'breakdown' && ticketData.quote_status === 'paid') {
+        // D-20, passo 8: a reparação marcada fecha o pedido, com a data da visita como resposta.
+        ticketUpdate.quote_status = 'repair_scheduled'
+        ticketUpdate.status = 'responded'
+        ticketUpdate.responded_at = serverTimestamp()
+        ticketUpdate.response_message = `Reparação marcada para ${REPAIR_DATE.format(payload.date)} às ${REPAIR_TIME.format(payload.date)}.`
+      } else if (ticketData.status === 'pending') {
+        ticketUpdate.status = 'in_analysis'
+      }
       transaction.update(ticketRef, ticketUpdate)
     }
   })

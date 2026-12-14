@@ -2,11 +2,15 @@ import { Link } from 'react-router'
 import StatusBadge from '../../../shared/components/StatusBadge'
 import { LINK_BUTTON, PRIMARY_BUTTON, SECONDARY_BUTTON } from '../../../shared/components/uiClasses'
 import { ticketCategoryLabel, ticketPriorityLabel, ticketStatusLabel } from '../utils/labels'
-import { hasActiveVisit, scheduleVisitLabel, scheduleVisitPath } from '../utils/ticketDetail'
+import { isQuoteInProgress, quoteStatusLabel, quoteStatusOf } from '../utils/quote'
+import { canScheduleVisit, scheduleVisitLabel, scheduleVisitPath } from '../utils/ticketDetail'
 
-export default function TicketHeader({ ticket, onBack, onChangeStatus, onOpenResponse }) {
-  const action =
-    ticket.status === 'pending'
+export default function TicketHeader({ ticket, onBack, onChangeStatus, onOpenResponse, onOpenQuote }) {
+  const quoteStatus = quoteStatusOf(ticket)
+  // Com o orçamento em curso (D-20), o pedido avança pelo cartão do orçamento e não pela resposta livre.
+  const action = isQuoteInProgress(ticket)
+    ? { label: 'Ver orçamento', onClick: onOpenQuote }
+    : ticket.status === 'pending'
       ? { label: 'Alterar Estado', onClick: onChangeStatus }
       : ticket.status === 'in_analysis'
         ? { label: 'Registar Resposta', onClick: onOpenResponse }
@@ -42,6 +46,11 @@ export default function TicketHeader({ ticket, onBack, onChangeStatus, onOpenRes
             <span className="rounded-full border border-slate-200 px-2.5 py-1 text-xs text-slate-600">
               Prioridade: {ticketPriorityLabel(ticket.priority)}
             </span>
+            {quoteStatus && quoteStatus !== 'awaiting_diagnosis' && (
+              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">
+                Orçamento: {quoteStatusLabel(quoteStatus)}
+              </span>
+            )}
           </div>
         </div>
 
@@ -51,8 +60,8 @@ export default function TicketHeader({ ticket, onBack, onChangeStatus, onOpenRes
               {action.label}
             </button>
           )}
-          {/* D-20, passo 2: com uma visita por fazer, o cartão "Visita marcada" leva à agenda. */}
-          {!hasActiveVisit(ticket) && (
+          {/* D-20, passos 2 e 8: com uma visita por fazer, o cartão "Visita marcada" leva à agenda. */}
+          {canScheduleVisit(ticket) && (
             <Link to={scheduleVisitPath(ticket.id)} className={SECONDARY_BUTTON}>
               {scheduleVisitLabel(ticket)}
             </Link>
