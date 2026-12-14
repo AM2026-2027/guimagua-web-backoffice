@@ -7,7 +7,7 @@ Atua como Engenheiro Frontend Sénior. Em caso de conflito entre este ficheiro e
 
 - **Guimágua**: empresa de construção, remodelação e manutenção de piscinas.
 - **Ecossistema**: este **Backoffice Web** (gestão interna, acesso só para `admin`) + **App Cliente** e **App Guimágua** (perfis técnico e comercial), ambas Android/Kotlin noutro repositório. Todos partilham o **mesmo projeto Firebase** (Auth + Cloud Firestore).
-- **Não existe portal web para clientes.** Não implementar landing page, registo de clientes nem áreas de cliente na web. O material em `docs/_fora-de-ambito/` é só referência visual.
+- **Não existe portal web para clientes.** Não implementar landing page, registo de clientes nem áreas de cliente na web. O material em `docs/_arquivo/trello/_fora-de-ambito/` é só referência visual.
 - Documentação: `docs/README.md` (índice), `docs/modulos.md` (mapa módulo → requisitos, protótipos, specs), `docs/modelo-dados.md` (modelo de dados oficial), `docs/decisoes.md` (decisões tomadas e pendentes).
 - **Precedência:** `AGENTS.md` > `docs/decisoes.md` > `docs/modelo-dados.md` > specs dos cards e protótipos. Os cards do Trello são anteriores às decisões; quando contradizem uma decisão (ex.: a spec do `team` diz que as contas se criam na consola), prevalece a decisão.
 
@@ -50,7 +50,7 @@ Atua como Engenheiro Frontend Sénior. Em caso de conflito entre este ficheiro e
 
 - A fonte de verdade é `docs/modelo-dados.md`, alinhado com a App Android: `users`, `clients`, `pools`, `services`, `consumables`, `appointments`, `tickets`, `pool_readings` e `settings` (limiares de alerta).
 - O modelo de dados **prevalece** sobre nomes antigos que aparecem nas specs dos cards (`agenda_events`, `services_catalog`, `inventory` como coleção, dados da piscina dentro de `clients`, nomes em português do dicionário de dados).
-- As **regras de validação** (regex de email, telefone +351, NIF, intervalos de pH, cloro e temperatura, matrícula) vêm do dicionário de dados: `docs/02-arquitetura-e-dados/dicionario-dados/`.
+- As **regras de validação** (regex de email, telefone +351, NIF, intervalos de pH, cloro e temperatura, matrícula) estão em `docs/03-dados/validacoes.md` (origem: o dicionário de dados da 1.ª fase, em `docs/_arquivo/trello/02-arquitetura-e-dados/dicionario-dados/`).
 - Campos: inglês, `snake_case`. Campos novos só podem ser **acrescentados** (nunca renomear nem remover campos existentes) e têm de aparecer no plano marcados como "campo novo — validar com a equipa Android".
 - Timestamps de auditoria (`created_at`, `updated_at`) usam sempre `serverTimestamp()`, nunca `new Date()`.
 
@@ -80,7 +80,7 @@ Atua como Engenheiro Frontend Sénior. Em caso de conflito entre este ficheiro e
 7. **Identidade visual:**
    - Usar as classes `bg-primary`, `text-primary`, `hover:bg-primary-dark` e `bg-background` em vez de cores hexadecimais soltas: primária `#0B4F6C`, primária escura `#083B51`, fundo `#F4F7F9`, cartões brancos com borda subtil (`border-slate-200`). A fonte de verdade é `src/styles/base.css`.
    - Reutilizar `LoadingSpinner`, `ErrorAlert` e `MessagePage`.
-   - Seguir os protótipos Figma em `docs/04-backoffice-web/<modulo>/`.
+   - Seguir os protótipos Figma em `docs/_arquivo/trello/04-backoffice-web/<modulo>/`.
 
 ## 6. Arquitetura em 4 camadas
 
