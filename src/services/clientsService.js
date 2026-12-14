@@ -12,6 +12,7 @@ import {
   startAfter,
   updateDoc,
   where,
+  writeBatch,
   addDoc,
 } from 'firebase/firestore'
 import { db } from '../config/firebase'
@@ -177,6 +178,50 @@ export async function updateClient(clientId, payload) {
 /** Soft delete: o cliente nunca é apagado, para não deixar piscinas, agendamentos e pedidos órfãos. */
 export async function setClientActive(clientId, isActive) {
   await updateDoc(doc(db, CLIENTS, clientId), { is_active: isActive, updated_at: serverTimestamp() })
+}
+
+const DUPLICATES_LIMIT = 5
+
+/**
+ * Fichas que podem ser a mesma pessoa: o mesmo telefone (em qualquer das variantes já calculadas pelo
+ * domínio, ex.: com e sem +351) ou o mesmo NIF. Até 2 consultas com limite, sem índices compostos.
+ * `excludeId` tira a própria ficha do resultado.
+ */
+export async function findPossibleDuplicates({ excludeId = null, phones = [], nif = '' } = {}) {
+  const ref = collection(db, CLIENTS)
+  const queries = []
+  if (phones.length > 0) {
+    queries.push(query(ref, where('phone', 'in', phones.slice(0, IN_QUERY_MAX)), limit(DUPLICATES_LIMIT)))
+  }
+  if (nif) queries.push(query(ref, where('nif', '==', nif), limit(DUPLICATES_LIMIT)))
+  if (queries.length === 0) return []
+
+  const snapshots = await Promise.all(queries.map((q) => getDocs(q)))
+  const byId = new Map()
+  snapshots.forEach((snapshot) => snapshot.docs.forEach((d) => byId.set(d.id, normalize(d))))
+  byId.delete(excludeId)
+  return [...byId.values()]
+}
+
+/**
+ * Passa a conta da App Cliente da ficha duplicada para a ficha certa, numa só escrita:
+ * a ficha certa fica com o `user_id` e o email da conta; a duplicada perde o `user_id` e fica inativa
+ * (soft delete, reversível). A App Cliente procura a ficha pelo `user_id`, por isso abre a ficha certa
+ * na próxima vez que o cliente entrar.
+ */
+export async function moveAppAccount(targetId, duplicate) {
+  const batch = writeBatch(db)
+  batch.update(doc(db, CLIENTS, targetId), {
+    user_id: duplicate.user_id,
+    email: duplicate.email,
+    updated_at: serverTimestamp(),
+  })
+  batch.update(doc(db, CLIENTS, duplicate.id), {
+    user_id: null,
+    is_active: false,
+    updated_at: serverTimestamp(),
+  })
+  await batch.commit()
 }
 
 // ---------------------------------------------------------------------------

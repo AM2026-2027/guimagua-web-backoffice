@@ -2,9 +2,11 @@ import { useState } from 'react'
 import LoadingSpinner from '../../../shared/components/LoadingSpinner'
 import ErrorAlert from '../../../shared/components/ErrorAlert'
 import { useClientDetail } from '../hooks/useClientDetail'
+import { useClientDuplicates } from '../hooks/useClientDuplicates'
 import { usePoolActivity } from '../hooks/usePoolActivity'
 import ClientHeader from '../components/ClientHeader'
 import ClientFormModal from '../components/ClientFormModal'
+import DuplicateClientsNotice from '../components/DuplicateClientsNotice'
 import ConfirmDialog from '../../../shared/components/ConfirmDialog'
 import Notice from '../../../shared/components/Notice'
 import PoolActivityPanel from '../components/PoolActivityPanel'
@@ -18,13 +20,24 @@ import { poolDisplayName, sortPools } from '../utils/poolForm'
  * Ficha do cliente (`/clients?client=<id>`). O estado vive aqui; os componentes são apresentacionais.
  * As alterações são propagadas à lista através dos callbacks recebidos da ClientsPage.
  */
-export default function ClientDetailView({ clientId, notice, onNotice, onClearNotice, onBack, onClientSaved, onPoolSaved, onCountsChange }) {
+export default function ClientDetailView({
+  clientId,
+  notice,
+  onNotice,
+  onClearNotice,
+  onBack,
+  onOpenClient,
+  onClientSaved,
+  onPoolSaved,
+  onCountsChange,
+}) {
   const detail = useClientDetail(clientId, { onClientSaved, onPoolSaved, onCountsChange })
+  const duplicates = useClientDuplicates(detail.client)
   const [selectedPoolId, setSelectedPoolId] = useState(null)
   const [editingClient, setEditingClient] = useState(false)
   // { pool: null } = nova piscina; { pool } = editar.
   const [poolForm, setPoolForm] = useState(null)
-  // { type: 'client' } ou { type: 'pool', pool }
+  // { type: 'client' }, { type: 'pool', pool } ou { type: 'account', duplicate }
   const [confirm, setConfirm] = useState(null)
 
   // Estado derivado: ordem das piscinas e piscina selecionada (por omissão, a primeira).
@@ -81,6 +94,15 @@ export default function ClientDetailView({ clientId, notice, onNotice, onClearNo
 
   async function handleConfirm() {
     if (!confirm) return false
+    if (confirm.type === 'account') {
+      const ok = await detail.moveAppAccount(confirm.duplicate)
+      if (ok) {
+        onNotice('Conta da App Cliente ligada a esta ficha. A ficha duplicada ficou inativa.')
+        setConfirm(null)
+        duplicates.reload()
+      }
+      return ok
+    }
     const ok =
       confirm.type === 'client'
         ? await detail.setClientActive(!clientActive)
@@ -96,6 +118,15 @@ export default function ClientDetailView({ clientId, notice, onNotice, onClearNo
 
   const confirmCopy = (() => {
     if (!confirm) return null
+    if (confirm.type === 'account') {
+      const other = confirm.duplicate
+      return {
+        title: 'Usar esta ficha para a conta da App',
+        message: `A conta da App Cliente (${other.email}) passa para ${client.name}, que fica com esse email. A ficha ${other.name || 'duplicada'} fica inativa e sem conta; não se apaga nada. Na próxima vez que entrar na app, o cliente vê as piscinas desta ficha.`,
+        confirmLabel: 'Passar a conta',
+        danger: false,
+      }
+    }
     if (confirm.type === 'client') {
       return clientActive
         ? {
@@ -136,6 +167,14 @@ export default function ClientDetailView({ clientId, notice, onNotice, onClearNo
         onEdit={() => openModal(setEditingClient, true)}
         onToggleActive={() => openModal(setConfirm, { type: 'client' })}
         onAddPool={() => openModal(setPoolForm, { pool: null })}
+      />
+
+      <DuplicateClientsNotice
+        client={client}
+        duplicates={duplicates.items}
+        error={duplicates.error}
+        onOpenClient={onOpenClient}
+        onMoveAccount={(duplicate) => openModal(setConfirm, { type: 'account', duplicate })}
       />
 
       <section aria-labelledby="pools-title" className="space-y-4">

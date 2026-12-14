@@ -5,13 +5,15 @@ import FormField from '../../../shared/components/FormField'
 import { INPUT_CLASS, INPUT_ERROR_CLASS, PRIMARY_BUTTON, SECONDARY_BUTTON } from '../../../shared/components/uiClasses'
 import { clientToFormState, clientToPayload } from '../utils/clientForm'
 import { validateClient } from '../utils/clientValidation'
+import { duplicateReasons, formatReasons } from '../utils/duplicates'
 import { formatClientNumber } from '../utils/labels'
 
 /**
  * Criar/editar cliente. A página reinicia o formulário através da `key` (sem useEffect a copiar props).
  * `onSubmit(payload)` devolve true/false; em caso de falha os dados preenchidos mantêm-se (RNF-GLB03).
+ * `duplicates`: fichas com o mesmo telefone ou NIF (só ao criar); com elas, guardar pede confirmação.
  */
-export default function ClientFormModal({ client, serverError, onDismissError, onSubmit, onClose }) {
+export default function ClientFormModal({ client, serverError, onDismissError, duplicates = [], onSubmit, onClose }) {
   const [form, setForm] = useState(() => clientToFormState(client))
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
@@ -187,12 +189,38 @@ export default function ClientFormModal({ client, serverError, onDismissError, o
         )}
         <ErrorAlert message={serverError} onClose={onDismissError} />
 
+        {!isEdit && duplicates.length > 0 && (
+          <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p className="font-semibold">Já existe{duplicates.length === 1 ? ' uma ficha' : 'm fichas'} com estes dados</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+              {duplicates.map((duplicate) => (
+                <li key={duplicate.id}>
+                  {[
+                    formatClientNumber(duplicate.client_number),
+                    duplicate.name || 'Sem nome',
+                    formatReasons(duplicateReasons(clientToPayload(form), duplicate)),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1">Confirme que é outra pessoa antes de criar a ficha.</p>
+          </div>
+        )}
+
         <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
           <button type="button" onClick={onClose} disabled={saving} className={SECONDARY_BUTTON}>
             Cancelar
           </button>
           <button type="submit" disabled={saving} className={PRIMARY_BUTTON}>
-            {saving ? 'A guardar...' : isEdit ? 'Guardar alterações' : 'Criar cliente'}
+            {saving
+              ? 'A guardar...'
+              : isEdit
+                ? 'Guardar alterações'
+                : duplicates.length > 0
+                  ? 'Criar mesmo assim'
+                  : 'Criar cliente'}
           </button>
         </div>
       </form>

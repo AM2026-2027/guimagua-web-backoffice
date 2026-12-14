@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   countActiveClientsAndPools,
+  findPossibleDuplicates,
   listClientsPage,
   listPoolsByClientIds,
   searchClients,
 } from '../../../services/clientsService'
 import { persistClientActive, persistClientUpdate, persistNewClient } from './clientActions'
+import { duplicateCriteria } from '../utils/duplicates'
 import { getClientsErrorMessage } from '../utils/errors'
 import { clientMatches, parseSearchTerm } from '../utils/text'
 
@@ -184,6 +186,21 @@ export function useClients({ onClientCreated } = {}) {
     )
   }, [])
 
+  /**
+   * Fichas com o mesmo telefone ou NIF dos dados de um cliente novo. É só um aviso: se a pesquisa falhar,
+   * devolve [] e a criação segue.
+   */
+  async function findDuplicates(payload) {
+    const criteria = duplicateCriteria(payload)
+    if (criteria.phones.length === 0 && !criteria.nif) return []
+    try {
+      return await findPossibleDuplicates(criteria)
+    } catch (error) {
+      console.error(error)
+      return []
+    }
+  }
+
   async function createClient(payload) {
     setActionError('')
     try {
@@ -242,6 +259,7 @@ export function useClients({ onClientCreated } = {}) {
     loadMore,
     actionError,
     clearActionError: () => setActionError(''),
+    findDuplicates,
     createClient,
     updateClient,
     setClientActive,
