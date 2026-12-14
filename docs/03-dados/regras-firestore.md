@@ -34,9 +34,9 @@ Legenda: **L** ler · **C** criar · **A** atualizar · **—** sem acesso. "Pr�
 | `services` | L C A | L | L | — |
 | `consumables` | L C A | L; A só de `stock_quantity`, `projected_stock`, `updated_at` | L | — |
 | `stock_movements` | L C A | L C | L | — |
-| `appointments` | L C A | L A (todas, P-01) | L A (todas, P-01) | L das visitas da própria ficha |
+| `appointments` | L C A | L (todas); A só das suas, não canceladas, campos da app (P-01) | Igual ao técnico (vistorias) | L das visitas da própria ficha |
 | `pool_readings` | L C A | L C | — | L das piscinas da própria ficha |
-| `tickets` | L C A | Avarias: L C A (limitado, ver abaixo) | L A (todos) | L C A dos próprios (limitado) |
+| `tickets` | L C A | Avarias: L C A (limitado, ver abaixo) | — (P-05) | L C A dos próprios (limitado) |
 | `settings` | L C A | L | L | L; A do contador de clientes (+1) |
 
 Ninguém apaga documentos a partir das aplicações, exceto o admin (as regras permitem-lho, mas o backoffice nunca apaga: usa `is_active: false`).
@@ -74,7 +74,13 @@ Lidos por toda a equipa (e `settings` por qualquer conta autenticada: as apps pr
 ### `appointments/{appointmentId}`
 
 - O cliente lê as visitas da própria ficha (próxima visita e histórico de relatórios, RF-CLI03). A primeira linha (`client_id == uid`) é do modelo antigo, como em `pools`.
-- Técnicos e comerciais leem e atualizam **todas** as visitas. Funciona, mas é mais largo do que o necessário: o ideal é limitar à visita atribuída e aos campos que cada app escreve (pendente P-01 em [`../decisoes.md`](../decisoes.md)).
+- Técnicos e comerciais leem **todas** as visitas (a agenda filtra por `tech_id`; o histórico da piscina mostra visitas de outros).
+- Só **alteram** (P-01, por publicar) uma visita:
+  - atribuída a si (`tech_id` igual ao `uid`);
+  - que não esteja cancelada (um check-in feito sem rede numa visita entretanto cancelada é recusado quando sincroniza);
+  - mudando só os campos que a App Guimágua grava: `status`, `checkin_timestamp`, `checkout_timestamp`, `checklist_results`, `tech_notes`, `consumables_used`, `photo_paths`, `signature_path`, `anomaly_reported`, `survey` e `updated_at`;
+  - e, se mudar o estado, só para `in_progress` ou `completed`.
+- Não criam nem apagam visitas; a data, o técnico, o serviço e o cliente só mudam no backoffice.
 
 ### `pool_readings/{readingId}`
 
@@ -95,7 +101,7 @@ Lidos por toda a equipa (e `settings` por qualquer conta autenticada: as apps pr
 - junta avarias a um pedido aberto, com os mesmos campos do cliente;
 - regista o diagnóstico e o orçamento (`diagnosis`, `quote_items`, `quote_status`, `updated_at`) numa visita sua, passando de `awaiting_diagnosis` para `not_confirmed`, `ready` ou `awaiting_supplier_prices`. Quando a avaria não se confirma, pode também fechar o pedido (`status: responded`, `response_message`, `responded_at`).
 
-**Comercial:** lê e atualiza todos os pedidos. A App Guimágua do comercial não usa pedidos; esta linha é mais larga do que a D-20 pede (o comercial não devia ver orçamentos técnicos) e fica como pendente P-05.
+**Comercial:** sem acesso (P-05, por publicar). A App Guimágua do comercial não usa pedidos, e a D-20 reserva o orçamento técnico ao técnico e ao backoffice.
 
 **Admin:** tudo (triagem, preços do fornecedor, envio, decisão, pagamento e reparação).
 
@@ -110,7 +116,11 @@ Técnico e admin criam movimentos (o técnico no fecho da intervenção). Só o 
 
 ## Como testar uma alteração às regras
 
-1. Na consola do Firebase → Firestore → Regras, usar o **Rules Playground** com um `uid` de cada perfil (admin, técnico, comercial, cliente) e os caminhos dos fluxos afetados.
-2. Testar também os casos que têm de falhar (ex.: um cliente a ler a ficha de outro).
-3. Publicar e repetir os fluxos nas aplicações (guião em `09-testes/`, quando existir).
-4. Atualizar [`regras/firestore.rules.txt`](regras/firestore.rules.txt) com o texto publicado.
+1. **Emulador** ([`regras/teste-emulador/`](regras/teste-emulador/)): 28 casos que correm contra [`regras/firestore.rules.txt`](regras/firestore.rules.txt), com os fluxos reais da App Guimágua (check-in, checklist, notas, fotografias, assinatura, fecho em lote, reporte de avaria, vistoria) e os casos que têm de falhar (visita de outro técnico, mudar o técnico ou a data, cancelar, visita cancelada, comercial nos pedidos). Precisa de Java 21 e Node. Corre-se numa cópia fora do repositório, para não instalar dependências no projeto (o teste lê `../firestore.rules.txt`, por isso as regras ficam na pasta acima):
+   ```powershell
+   Copy-Item -Recurse docs\03-dados\regras\teste-emulador $env:TEMP\teste-regras; Copy-Item docs\03-dados\regras\firestore.rules.txt $env:TEMP\; Set-Location $env:TEMP\teste-regras; npm install; npm test
+   ```
+   O resultado esperado é "TODOS OK". As mesmas verificações contra as regras anteriores falham em 9 casos, que são as aberturas da P-01 e da P-05.
+2. Na consola do Firebase → Firestore → Regras, o **Rules Playground** serve para confirmar um caso com dados reais.
+3. Publicar e repetir os fluxos nas aplicações (guião em [`../09-testes/teste-final.md`](../09-testes/teste-final.md)).
+4. Atualizar [`regras/firestore.rules.txt`](regras/firestore.rules.txt) com o texto publicado e acrescentar os casos novos ao teste.
